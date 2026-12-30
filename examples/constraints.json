@@ -1,0 +1,35 @@
+[
+ {
+  "type": "exclusion",
+  "target": {
+   "kind": "food_group",
+   "value": "fruit"
+  },
+  "strength": "hard",
+  "scope": {
+   "days": [
+    0,
+    1,
+    2,
+    3,
+    4
+   ],
+   "meals": [
+    "breakfast"
+   ]
+  }
+ },
+ {
+  "type": "inclusion",
+  "target": {
+   "kind": "ingredient",
+   "value": "fish"
+  },
+  "strength": "soft",
+  "priority": 1,
+  "params": {
+   "unit": "days",
+   "min": 2
+  }
+ }
+]

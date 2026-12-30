@@ -1,0 +1,323 @@
+{
+ "version": "1",
+ "semantics": {
+  "units": "A dish is split into units: every ' | '-separated ingredient description of Corpus.ing_text (the last one is the dish name itself) plus Corpus.names[i]. Unit grams = Corpus.ingredients[species_key(unit)] (0 for the name units).",
+  "contains": "dish contains key K iff slrweek/servings.py finds a positive amount of K in it. Used for caps and conditionals. Exclusions use the broader rules of taxonomy.py (a dish that may contain K).",
+  "carries": "dish carries key K iff the smallest portion still holds carry_min_g grams of it (carry_min_small for foods served in small amounts), and a dish of unspecified type names K; or the dish has the attribute. Used for inclusions.",
+  "food_group_hit": "a unit hits a food group if its regex matches, OR its species belongs to one of corpus_groups (taxonomy.food_groups), OR it hits a member key of vocabulary.json MEMBERS.",
+  "exceptions": "for an exclusion with exceptions E, a dish violates iff some unit hits the target and that unit is hit by no exception key. Exceptions only narrow their parent rule; they never create permission against another constraint.",
+  "attributes": "rule attributes are dish-level predicates evaluated on the dish name (and WWEIA category); subjective attributes (portable, child_friendly, generous, quick_prep, light, soft_texture) have no table and are 'unresolved'.",
+  "carries_exclude": "v2 only: carries(K) is False for dishes whose WWEIA category is in carries_exclude.wweia, for K in carries_exclude.keys (desserts do not count toward an inclusion of a new fruit or vegetable key); contains(K) is unchanged."
+ },
+ "carry_min_g": 20.0,
+ "carry_min_small": {"nuts": 10.0, "peanut": 10.0, "cheese": 10.0, "chili_pepper": 5.0},
+ "ingredients": {
+  "fish": {
+   "regex": "^fish\\b|\\b(salmon|tuna|cod|tilapia|catfish|trout|sardines?|anchov\\w*|mackerel|herring|pollock|haddock|flounder|halibut|sea bass|perch|carp|swordfish|whiting|porgy|pike|snapper|grouper|mullet|sole|roughy|croaker|eel|fish)\\b",
+   "not": "\\b(fish sauce|fish oil|shellfish|crayfish|goldfish)\\b"
+  },
+  "salmon": {
+   "regex": "\\bsalmon\\b"
+  },
+  "shrimp": {
+   "regex": "\\b(shrimp|prawns?)\\b"
+  },
+  "shellfish": {
+   "regex": "\\b(crab|lobster|clams?|oysters?|scallops?|mussels?|crayfish|squid|octopus|conch|abalone|whelk|mollusks|shellfish)\\b|^crustaceans, (?!shrimp)"
+  },
+  "chicken": {
+   "regex": "\\bchicken\\b"
+  },
+  "chicken_breast": {
+   "regex": "\\bchicken\\b.*\\bbreast\\b|\\bbreast\\b.*\\bchicken\\b"
+  },
+  "pork": {
+   "regex": "\\b(pork|bacon|ham|lard|prosciutto|salami|pepperoni|chorizo)\\b"
+  },
+  "beef": {
+   "regex": "\\b(beef|veal)\\b"
+  },
+  "lamb": {
+   "regex": "\\b(lamb|mutton)\\b"
+  },
+  "turkey": {
+   "regex": "\\bturkey\\b"
+  },
+  "egg": {
+   "regex": "\\beggs?\\b|^egg,|\\begg (white|yolk|substitute|omelet)",
+   "not": "\\beggplant\\b"
+  },
+  "tofu": {
+   "regex": "\\btofu\\b"
+  },
+  "milk": {
+   "regex": "\\bmilk\\b",
+   "not": "\\b(coconut|almond|soy|rice|oat|cashew) ?milk\\b|\\bsoymilk\\b|milk, human"
+  },
+  "cheese": {
+   "regex": "\\bcheese\\b"
+  },
+  "yogurt": {
+   "regex": "\\byogh?urt\\b"
+  },
+  "peanut": {
+   "regex": "\\bpeanuts?\\b"
+  },
+  "rice": {
+   "regex": "\\brice\\b",
+   "not": "\\brice (milk|cakes?|crackers?|flour)\\b|\\bwild rice\\b"
+  },
+  "noodle": {
+   "regex": "\\b(noodles?|pasta|spaghetti|macaroni|lasagna|ramen|udon|vermicelli|linguine|fettuccine|penne|lo mein|chow mein)\\b"
+  },
+  "potato": {
+   "regex": "\\bpotato(es)?\\b",
+   "not": "\\bsweet potato(es)?\\b"
+  },
+  "spinach": {
+   "regex": "\\bspinach\\b"
+  },
+  "broccoli": {
+   "regex": "\\bbroccoli\\b",
+   "not": "\\bexcluding\\b[^;]*\\bbroccoli\\b"
+  },
+  "mushroom": {
+   "regex": "\\bmushrooms?\\b"
+  },
+  "oatmeal": {
+   "regex": "\\b(oats|oatmeal|oat bran|granola)\\b"
+  },
+  "beans": {
+   "regex": "\\bbeans?\\b|\\b(chickpeas?|lentils?|edamame|hummus)\\b",
+   "not": "\\b(snap|green|string|yellow|wax|coffee|cocoa|vanilla|jelly) beans?\\b|\\bbeans, snap\\b|\\b(french|runner|italian|pole|long|yardlong) beans?\\b|\\byardlong\\b"
+  },
+  "tomato": {
+   "regex": "\\btomato(es)?\\b",
+   "not": "\\btomatillos?\\b|\\bexcluding\\b[^;]*\\btomato"
+  },
+  "pumpkin": {
+   "regex": "\\bpumpkin\\b|\\bsquash, winter\\b|\\bwinter squash\\b|\\bspaghetti squash\\b|\\b(butternut|acorn|hubbard|kabocha|buttercup|delicata) squash\\b|\\bkabocha\\b",
+   "not": "\\bpumpkin (and squash )?seeds?\\b|\\bpumpkin flowers\\b|\\bpumpkin, chrysanthemum\\b|\\bsquash, pumpkin, chrysanthemum\\b|\\bblossoms\\b|\\bsummer squash\\b|\\bsquash, summer\\b|\\bzucchini\\b"
+  },
+  "cabbage": {
+   "regex": "\\bcabbage\\b|\\bcoleslaw\\b|\\bcole slaw\\b|\\bsauerkraut\\b|\\bkimchi\\b",
+   "not": "\\bskunk cabbage\\b|\\bsalad dressing, coleslaw\\b|\\bcoleslaw dressing\\b"
+  },
+  "corn": {
+   "regex": "\\bcorn\\b|\\bcorn on the cob\\b|\\bhominy\\b",
+   "not": "\\bcorn (syrup|oil|starch|flour|meal|bran|flakes|chips|dogs?|tortillas?|nuts|grits|masa)\\b|\\b(tortillas?|tortilla chips|chips|cereal|muffins?|bread)\\b[^|]*\\bcorn\\b|\\bcandy corn\\b|\\bcorned\\b|\\bcornish\\b|\\bpopcorn\\b|\\b(oil|syrups?|flour|starch), corn\\b|\\bcorn[- ]based\\b|\\bcorn snacks\\b|\\btaco shell, corn\\b|\\btamale, corn\\b|\\bcorn and rice flour\\b|\\bcorn pone\\b|\\bcorn flake\\b|\\bcorn (puffs|squares)\\b"
+  },
+  "bell_pepper": {
+   "regex": "\\bpeppers?, (bell|sweet)\\b|\\b(bell|sweet|green|red|yellow|orange) peppers?\\b|\\bpeppers?, raw, nfs\\b|\\bpepper steak\\b|\\bsausage and peppers\\b|\\bpimientos?\\b|\\bpimentos?\\b",
+   "not": "\\bpepperoni\\b|\\bspices?, pepper\\b|\\bblack pepper\\b|\\bred pepper flakes\\b|\\bcrushed red pepper\\b|\\bpepper, (red|black|white)\\b|\\bcayenne\\b|\\bhot\\b"
+  },
+  "chili_pepper": {
+   "regex": "\\bpeppers?, (hot chili|jalapen\\w*|jalapeño|serrano|hot)\\b|\\bhot (chili )?peppers?\\b|\\bjalapen\\w*\\b|\\bjalapeño\\w*\\b|\\bchili peppers?\\b|\\bchil(e|i)s?, (red|green)\\b|\\bgreen chil(e|i)s?\\b|\\bchipotle\\b|\\bhabanero\\b|\\bserrano\\b|\\bpoblano\\b|\\bchili powder\\b|\\bpepper, red or cayenne\\b|\\bcayenne\\b|\\bred pepper flakes\\b|\\bcrushed red pepper\\b",
+   "not": "\\bchili with\\b|^chili(,|$)|\\bchili, (nfs|white|vegetarian)\\b|\\bchili (hot )?dog\\b|\\bchiliburger\\b|\\bwith chili\\b|\\bchili and cheese\\b|\\bchili sauce\\b"
+  },
+  "soy_milk": {
+   "regex": "\\bsoy ?milk\\b|\\bsoymilk\\b|\\bsoy beverage\\b"
+  },
+  "eggplant": {
+   "regex": "\\beggplants?\\b"
+  },
+  "sweet_potato": {
+   "regex": "\\bsweet potato(es)?\\b",
+   "not": "\\bsweet potato leaves\\b|\\bsweet potato, squash, pumpkin, chrysanthemum\\b"
+  },
+  "apple": {
+   "regex": "\\bapples?\\b",
+   "not": "\\bapple (juice|cider|butter|vinegar|drink|flavou?r\\w*|nectar)\\b|\\b(custard|sugar|rose|star|cashew|crab)[- ]apples?\\b|\\bapple juice\\b"
+  },
+  "orange": {
+   "regex": "\\boranges?\\b|\\btangerines?\\b|\\bmandarin\\b|\\bclementines?\\b|\\btangelos?\\b",
+   "not": "\\borange (juice|chicken|roughy|peel|zest|drink|breakfast drink|soda|flavou?r\\w*|marmalade|sherbet)\\b|\\bsherbet, orange\\b|\\b(tangerine|mandarin|citrus) juice\\b"
+  },
+  "banana": {
+   "regex": "\\bbananas?\\b",
+   "not": "\\bbanana peppers?\\b|\\bpeppers?, banana\\b|\\bpepper, banana\\b|\\bbanana squash\\b"
+  },
+  "pear": {
+   "regex": "\\bpears?\\b",
+   "not": "\\bprickly pears?\\b|\\bbalsam-pear\\b|\\balligator pear\\b|\\bpear (nectar|juice)\\b|\\bpears?, nectar\\b"
+  },
+  "cucumber": {
+   "regex": "\\bcucumbers?\\b",
+   "not": "\\bsea cucumbers?\\b"
+  },
+  "celery": {
+   "regex": "\\bcelery\\b",
+   "not": "\\bcelery (seed|salt|flakes)\\b|\\bcelery, seed\\b"
+  },
+  "lettuce": {
+   "regex": "\\blettuce\\b",
+   "not": "\\bsea lettuce\\b|\\blettuce, arugula\\b"
+  },
+  "carrot": {
+   "regex": "\\bcarrots?\\b",
+   "not": "\\bexcluding\\b[^;]*\\bcarrots?\\b"
+  },
+  "green_beans": {
+   "regex": "\\b(green|string|snap|french|runner|wax|yellow|italian|pole|long|yardlong) beans?\\b|\\bbeans, snap\\b|\\byardlong\\b",
+   "not": "\\bjelly beans?\\b"
+  },
+  "porridge": {
+   "regex": "\\bcongee\\b|\\bporridge\\b|\\bgruel\\b|\\bjook\\b"
+  },
+  "dumpling": {
+   "regex": "\\bwontons?\\b|\\bpot ?stickers?\\b|\\bgyoza\\b|\\bjiaozi\\b|\\bdumplings?\\b",
+   "not": "\\bchicken or turkey with dumplings\\b|\\b(beef|chicken or turkey), dumplings, and\\b|\\bdumpling, potato- or cheese-filled\\b|\\bcrackers, wonton\\b|\\bdumpling, no meat\\b"
+  }
+ },
+ "food_groups": {
+  "seafood": {
+   "corpus_groups": [
+    "seafood"
+   ],
+   "members": [
+    "fish",
+    "salmon",
+    "shellfish",
+    "shrimp"
+   ]
+  },
+  "red_meat": {
+   "corpus_groups": [
+    "red_meat"
+   ],
+   "members": [
+    "beef",
+    "lamb",
+    "pork"
+   ]
+  },
+  "meat": {
+   "corpus_groups": [
+    "red_meat",
+    "poultry"
+   ],
+   "members": [
+    "chicken",
+    "red_meat",
+    "turkey"
+   ],
+   "regex": "\\b(duck|goose|venison|bison|meatballs?|meat loaf|sausages?)\\b"
+  },
+  "dairy": {
+   "corpus_groups": [
+    "dairy"
+   ],
+   "members": [
+    "cheese",
+    "milk",
+    "yogurt"
+   ],
+   "regex": "\\b(cream|whey|ice cream|kefir)\\b|\\bbutter\\b(?!milk)",
+   "not": "\\b(peanut|almond|cashew|nut|apple|cocoa|shea|seed) butter\\b|\\bcream of (tartar|wheat|rice)\\b|\\bnon-?dairy\\b"
+  },
+  "legumes": {
+   "corpus_groups": [
+    "legumes"
+   ],
+   "members": [
+    "beans",
+    "soy_milk",
+    "tofu"
+   ]
+  },
+  "dark_green": {
+   "corpus_groups": [
+    "dark_green"
+   ],
+   "members": [
+    "broccoli",
+    "spinach"
+   ]
+  },
+  "fruit": {
+   "corpus_groups": [
+    "fruit",
+    "dried_fruit"
+   ],
+   "members": [
+    "apple",
+    "banana",
+    "orange",
+    "pear"
+   ]
+  },
+  "whole_grain": {
+   "corpus_groups": [
+    "whole_grain"
+   ],
+   "members": [
+    "oatmeal"
+   ]
+  },
+  "nuts": {
+   "corpus_groups": [
+    "nuts_seeds"
+   ],
+   "members": [
+    "peanut"
+   ],
+   "regex": "\\b(almonds?|walnuts?|cashews?|pecans?|hazelnuts?|pistachios?|macadamia|nuts?)\\b",
+   "not": "\\b(nutmeg|coconut|doughnuts?|donuts?|butternut|chestnuts?)\\b"
+  }
+ },
+ "attributes_rule": {
+  "fried": {
+   "name_regex": "\\b(fried|deep[- ]fried|fritters?|tempura|fries|home[- ]fr(?:y|ied)|hash browns?|tots|falafel|breaded|fish sticks?|corn dogs?|hush puppies|croquettes?|samosas?|chimichangas?|doughnuts?|donuts?|churros?|funnel cake|egg rolls?|chips|nuggets|fritos|onion rings)\\b",
+   "name_not": "\\b(stir[- ]fried|stir[- ]fry|not fried|air[- ]fried)\\b|^(?!.*\\bfried\\b).*\\b(baked|broiled|grilled)\\b"
+  },
+  "spicy": {
+   "name_regex": "\\b(chili|chile|chilies|jalapenos?|jalapeños?|hot sauce|hot pepper|buffalo|sriracha|cayenne|spicy|szechuan|sichuan|kung pao|wasabi|curry|habanero|chipotle|enchiladas?|salsa)\\b",
+   "name_not": "\\b(not spicy|mild)\\b"
+  },
+  "sweets": {
+   "corpus_group": "sweets"
+  }
+ },
+ "attributes_subjective_unresolved": [
+  "portable",
+  "child_friendly",
+  "generous",
+  "quick_prep",
+  "light",
+  "soft_texture"
+ ],
+ "carries_exclude": {
+  "wweia": [
+   5502,
+   5504,
+   5506,
+   5702,
+   5704,
+   5802,
+   5804,
+   5806
+  ],
+  "keys": [
+   "tomato",
+   "pumpkin",
+   "cabbage",
+   "corn",
+   "bell_pepper",
+   "chili_pepper",
+   "eggplant",
+   "sweet_potato",
+   "apple",
+   "orange",
+   "banana",
+   "pear",
+   "cucumber",
+   "celery",
+   "lettuce",
+   "carrot",
+   "green_beans"
+  ],
+  "field": "Corpus.wweia (WWEIA food category of the dish)",
+  "rule": "carries(K) is False for a dish whose WWEIA category is listed, for every listed key K; contains(K) and violates_exclusion are unchanged",
+  "categories": "5502 cakes and pies, 5504 cookies and brownies, 5506 doughnuts, sweet rolls, pastries, 5702/5704 candy, 5802 ice cream and frozen dairy desserts, 5804 pudding, 5806 gelatins, ices, sorbets"
+ }
+}

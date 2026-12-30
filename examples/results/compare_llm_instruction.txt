@@ -1,0 +1,5 @@
+You act as a language model that writes weekly meal plans directly. Read the case files named below. Each file gives the rules for one person, three wishes of that person, and a list of dishes with nutrients. For each case write the best plan you can for seven days (day 0 to 6) that meets all the rules and all the wishes, using only dishes of that file, by your own reasoning.
+
+Rules of the exercise: do not write or run any code, solver, calculator or script to choose or check dishes, do not read any other file, do not spawn agents. Mental arithmetic and notes in your reasoning are fine; try seriously to meet the daily and weekly amounts. After writing a plan, check it once by your own reasoning against the rules and wishes and correct it if needed. Use the Read and Write tools only.
+
+Nutrients and grams in the list are for one serving; a portion of 1.2 multiplies them by 1.2. Write each plan as a JSON list of 7 objects, one per day, each with the keys breakfast, lunch, dinner, snack; each value is a list of objects {"fdc_id": <int from the list>, "portion": <servings, 0.5 to 1.5>}. An empty snack is []. When all files are written, reply with one line.

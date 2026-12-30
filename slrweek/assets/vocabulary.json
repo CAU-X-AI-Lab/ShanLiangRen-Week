@@ -1,0 +1,358 @@
+{
+ "ingredients": {
+  "fish": [
+   "鱼",
+   "鱼肉",
+   "鱼类"
+  ],
+  "shrimp": [
+   "虾",
+   "虾仁",
+   "大虾"
+  ],
+  "shellfish": [
+   "贝类和螃蟹",
+   "蟹和贝壳类"
+  ],
+  "chicken_breast": [
+   "鸡胸肉",
+   "鸡胸"
+  ],
+  "chicken": [
+   "鸡肉",
+   "鸡"
+  ],
+  "pork": [
+   "猪肉"
+  ],
+  "beef": [
+   "牛肉"
+  ],
+  "lamb": [
+   "羊肉"
+  ],
+  "turkey": [
+   "火鸡肉"
+  ],
+  "egg": [
+   "鸡蛋",
+   "蛋"
+  ],
+  "tofu": [
+   "豆腐"
+  ],
+  "milk": [
+   "牛奶"
+  ],
+  "cheese": [
+   "奶酪",
+   "芝士"
+  ],
+  "yogurt": [
+   "酸奶",
+   "优格"
+  ],
+  "peanut": [
+   "花生"
+  ],
+  "rice": [
+   "米饭"
+  ],
+  "noodle": [
+   "面条",
+   "面食"
+  ],
+  "potato": [
+   "土豆"
+  ],
+  "spinach": [
+   "菠菜"
+  ],
+  "broccoli": [
+   "西兰花",
+   "西蓝花"
+  ],
+  "mushroom": [
+   "蘑菇",
+   "菌菇"
+  ],
+  "oatmeal": [
+   "燕麦"
+  ],
+  "beans": [
+   "豆子"
+  ],
+  "salmon": [
+   "三文鱼"
+  ],
+  "tomato": [
+   "番茄",
+   "西红柿"
+  ],
+  "pumpkin": [
+   "南瓜"
+  ],
+  "cabbage": [
+   "白菜",
+   "包菜",
+   "卷心菜",
+   "圆白菜",
+   "大白菜",
+   "娃娃菜"
+  ],
+  "corn": [
+   "玉米"
+  ],
+  "bell_pepper": [
+   "青椒",
+   "彩椒",
+   "甜椒"
+  ],
+  "chili_pepper": [
+   "辣椒"
+  ],
+  "soy_milk": [
+   "豆浆"
+  ],
+  "eggplant": [
+   "茄子"
+  ],
+  "sweet_potato": [
+   "红薯",
+   "地瓜",
+   "番薯"
+  ],
+  "apple": [
+   "苹果"
+  ],
+  "orange": [
+   "橙",
+   "橘"
+  ],
+  "banana": [
+   "香蕉"
+  ],
+  "pear": [
+   "梨"
+  ],
+  "cucumber": [
+   "黄瓜"
+  ],
+  "celery": [
+   "芹菜"
+  ],
+  "lettuce": [
+   "生菜"
+  ],
+  "carrot": [
+   "胡萝卜"
+  ],
+  "green_beans": [
+   "豆角",
+   "四季豆",
+   "扁豆"
+  ],
+  "porridge": [
+   "粥"
+  ],
+  "dumpling": [
+   "饺子",
+   "馄饨"
+  ]
+ },
+ "food_groups": {
+  "seafood": [
+   "海鲜",
+   "水产",
+   "海鲜水产"
+  ],
+  "red_meat": [
+   "红肉"
+  ],
+  "meat": [
+   "肉",
+   "荤菜"
+  ],
+  "dairy": [
+   "奶制品",
+   "乳制品"
+  ],
+  "legumes": [
+   "豆类和豆制品",
+   "豆制品"
+  ],
+  "dark_green": [
+   "深绿色蔬菜",
+   "绿叶菜"
+  ],
+  "fruit": [
+   "水果"
+  ],
+  "whole_grain": [
+   "粗粮",
+   "全谷物"
+  ],
+  "nuts": [
+   "坚果"
+  ]
+ },
+ "attributes_rule": {
+  "fried": [
+   "油炸的",
+   "炸的东西",
+   "油炸食品"
+  ],
+  "spicy": [
+   "辣的",
+   "辣"
+  ],
+  "sweets": [
+   "甜食",
+   "甜点"
+  ]
+ },
+ "attributes_subjective": {
+  "portable": [
+   "能带饭的",
+   "方便装饭盒的",
+   "能带到公司的"
+  ],
+  "child_friendly": [
+   "孩子能吃的",
+   "小朋友爱吃的",
+   "适合孩子的"
+  ],
+  "generous": [
+   "丰盛",
+   "吃好一点",
+   "多加两个菜"
+  ],
+  "quick_prep": [
+   "快手的",
+   "做起来省事的",
+   "十几分钟能搞定的"
+  ],
+  "light": [
+   "清淡",
+   "少油少盐",
+   "清爽一点"
+  ],
+  "soft_texture": [
+   "软烂好嚼的",
+   "好咀嚼的"
+  ]
+ },
+ "members": {
+  "seafood": [
+   "fish",
+   "salmon",
+   "shellfish",
+   "shrimp"
+  ],
+  "fish": [
+   "salmon"
+  ],
+  "red_meat": [
+   "beef",
+   "lamb",
+   "pork"
+  ],
+  "meat": [
+   "chicken",
+   "red_meat",
+   "turkey"
+  ],
+  "chicken": [
+   "chicken_breast"
+  ],
+  "dairy": [
+   "cheese",
+   "milk",
+   "yogurt"
+  ],
+  "legumes": [
+   "beans",
+   "soy_milk",
+   "tofu"
+  ],
+  "nuts": [
+   "peanut"
+  ],
+  "dark_green": [
+   "broccoli",
+   "spinach"
+  ],
+  "whole_grain": [
+   "oatmeal"
+  ],
+  "fruit": [
+   "apple",
+   "banana",
+   "orange",
+   "pear"
+  ]
+ },
+ "diet_forbids": {
+  "vegetarian": [
+   "beef",
+   "chicken",
+   "chicken_breast",
+   "fish",
+   "lamb",
+   "meat",
+   "pork",
+   "red_meat",
+   "salmon",
+   "seafood",
+   "shellfish",
+   "shrimp",
+   "turkey"
+  ],
+  "pescatarian": [
+   "beef",
+   "chicken",
+   "chicken_breast",
+   "lamb",
+   "meat",
+   "pork",
+   "red_meat",
+   "turkey"
+  ],
+  "no_pork": [
+   "pork"
+  ],
+  "shellfish_allergy": [
+   "shellfish",
+   "shrimp"
+  ],
+  "no_egg": [
+   "egg"
+  ],
+  "lactose_free": [
+   "cheese",
+   "dairy",
+   "milk",
+   "yogurt"
+  ],
+  "nut_allergy": [
+   "nuts",
+   "peanut"
+  ],
+  "no_seafood": [
+   "fish",
+   "salmon",
+   "seafood",
+   "shellfish",
+   "shrimp"
+  ]
+ },
+ "scopes": {
+  "days": "0=Mon..6=Sun",
+  "meals": [
+   "breakfast",
+   "lunch",
+   "dinner",
+   "snack"
+  ]
+ }
+}

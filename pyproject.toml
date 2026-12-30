@@ -1,0 +1,37 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "slrweek"
+version = "0.1.0"
+description = "Whole-week meal planning for dietary guidelines and personalized requirements"
+readme = "README.md"
+license = {text = "MIT"}
+authors = [{name = "Anonymous Authors"}]
+keywords = ["meal planning", "dietary guidelines", "mixed-integer programming", "personalized nutrition"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Science/Research",
+    "License :: OSI Approved :: MIT License",
+    "Natural Language :: Chinese (Simplified)",
+    "Programming Language :: Python :: 3",
+    "Topic :: Scientific/Engineering",
+]
+requires-python = ">=3.10"
+dependencies = ["numpy>=1.26", "scipy>=1.11"]
+
+[project.optional-dependencies]
+llm = ["anthropic>=0.78"]
+corpus = ["pandas"]
+test = ["pytest"]
+
+[project.scripts]
+slrweek = "slrweek.cli:main"
+
+[tool.setuptools]
+packages = ["slrweek", "slrweek.assets", "slrweek.prompts"]
+
+[tool.setuptools.package-data]
+"slrweek.assets" = ["*"]
+"slrweek.prompts" = ["*"]
