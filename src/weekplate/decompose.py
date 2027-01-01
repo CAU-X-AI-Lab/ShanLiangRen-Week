@@ -74,7 +74,7 @@ def assign_anchors(inst: Instance, corpus: Corpus, adm: np.ndarray, days: list,
     adm_c = adm & _compatible(corpus, inst)
     fcap = freq_capable(corpus, inst)
     for c in inst.coverage:
-        if c.group in DENSE_GROUPS:
+        if c.group in DENSE_GROUPS or c.per_day:
             continue
         cov_pre = covered(corpus, prefix, c.group) if prefix else set()
         need = max(0, c.K - len(cov_pre))

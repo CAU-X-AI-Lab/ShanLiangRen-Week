@@ -6,9 +6,9 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from slrweek import Profile, WeekPlanner
-from slrweek.corpus import GROUPS
-from slrweek.servings import share
+from weekplate import Profile, WeekPlanner
+from weekplate.corpus import GROUPS
+from weekplate.servings import share
 
 P = WeekPlanner()
 C, F = P.corpus, P.facts

@@ -15,7 +15,7 @@ from .check_request import check_request
 from .constraints import Instance
 from .corpus import GROUPS, SLOTS, Corpus
 from .dishfacts import ATTR_TABLE, DishFacts, load_subjective
-from .evaluate import admissible, covered, day_value, evaluate, meal_count, meal_energy, qty_vector, servable
+from .evaluate import admissible, day_value, distinct, evaluate, meal_count, meal_energy, qty_vector, servable, weekly_limits
 from .pools import pref_pools
 from .rows import compile_request as build_rows
 from .schema import TEMPLATES
@@ -108,11 +108,11 @@ class Profile:
         self.validate()
         E = T.energy_target(self.sex, self.age, self.weight_kg, self.height_cm, self.activity,
                             self.goal)
-        weekly, coverage, frequency = T.template_rules(self.template, E, self.exclusions, self.goal)
+        daily, weekly, coverage, frequency = T.template_rules(self.template, E, self.exclusions, self.goal, self.age)
         return Instance(template=self.template, goal=self.goal, energy=E,
                         exclusions=list(self.exclusions),
-                        daily=T.daily_ranges(E, self.goal, self.template),
-                        weekly=weekly, coverage=coverage, frequency=frequency)
+                        daily=daily, weekly=weekly, coverage=coverage, frequency=frequency,
+                        structure=T.meal_structure(self.template))
 
     def notes(self) -> list:
         """Points about the profile that a user should see before using a plan."""
@@ -182,15 +182,19 @@ class WeekPlanner:
 
     k: candidate dishes per meal, doubled once if no plan exists; time_limit, stage_time, refine_time: solver limits in seconds."""
 
-    def __init__(self, corpus: Corpus | None = None, k: int = 40, time_limit: float = 300.0,
+    def __init__(self, corpus: Corpus | None = None, k: int | None = None, time_limit: float = 300.0,
                  stage_time: float = 100.0, refine_time: float = 10.0, labels: str | Path | None = None):
         """``corpus`` replaces the shipped dishes; ``labels`` is its table of subjective attributes.  Without
-        that table, requirements about subjective attributes come back as questions."""
+        that table, requirements about subjective attributes come back as questions.  ``k`` is the number of candidate
+        dishes per day and meal, by default 60 for CN-2022, which has more rules, and 40 for US-DGA."""
         labels = labels or (None if corpus is not None else ATTR_TABLE)
         self.corpus = corpus if corpus is not None else Corpus.load(ASSETS / "corpus.json.gz")
         self.facts = DishFacts(self.corpus, subjective=load_subjective(self.corpus, labels) if labels else None)
         self.k = k
         self.limits = dict(time_limit=time_limit, stage_time=stage_time, refine_time=refine_time)
+
+    def candidates(self, inst: Instance) -> int:
+        return self.k or (60 if inst.template == "CN-2022" else 40)
 
     @staticmethod
     def _person(profile: Profile) -> dict:
@@ -229,6 +233,7 @@ class WeekPlanner:
         """Plan one week.  Pass ``constraints`` to skip the compiler (they are still validated)."""
         t0 = time.time()
         inst = profile.instance()
+        corpus = self.corpus.for_template(inst.template)
         rep = self.compile(profile, request, compiler, client) if constraints is None else \
             self._validated(constraints, profile)
         rows, constraints, questions = self._rows(rep["constraints"], inst)
@@ -244,14 +249,14 @@ class WeekPlanner:
         warnings += [dict(kind="impossible_minimum", cid=i.cid, minimum=i.bound, possible=i.n_units(inst))
                      for i in rows.items if i.kind == "incl" and i.bound > i.n_units(inst)]
         for f in inst.frequency:                        # a requirement for more meals of a group than the template allows
-            has = self.corpus.group_g[:, GROUPS.index(f.group)] > 0
+            has = corpus.group_g[:, GROUPS.index(f.group)] > 0
             warnings += [dict(kind="limited_by_template", cid=i.cid, group=f.group, minimum=i.bound, maximum=f.b)
                          for i in rows.items if i.kind == "incl" and i.bound > f.b and has[i.mask].all()]
         stages = []
-        for k in (self.k, 2 * self.k):                 # one retry with larger candidate pools
-            pools, _ = pref_pools(inst, self.corpus, rows, k)
+        for k in (self.candidates(inst), 2 * self.candidates(inst)):                 # one retry with larger candidate pools
+            pools, _ = pref_pools(inst, corpus, rows, k)
             left = max(1.0, self.limits["time_limit"] - (time.time() - t0))
-            res = solve_request(inst, self.corpus, pools, rows, **{**self.limits, "time_limit": left})
+            res = solve_request(inst, corpus, pools, rows, **{**self.limits, "time_limit": left})
             stages += [dict(candidates=k, **r) for r in res["stages"]]
             if res["status"] != "no_plan_in_pools":
                 break
@@ -289,9 +294,10 @@ class WeekPlanner:
             tried += 1
             inst = who.instance()
             rows, _, _ = self._rows(copy.deepcopy(rest), inst)
-            pools, _ = pref_pools(inst, self.corpus, rows, self.k)
+            corpus = self.corpus.for_template(inst.template)
+            pools, _ = pref_pools(inst, corpus, rows, self.candidates(inst))
             limit = min(left, max(5.0, seconds / len(options)))
-            res = solve_request(inst, self.corpus, pools, rows, time_limit=limit, stage_time=limit, refine_time=0)
+            res = solve_request(inst, corpus, pools, rows, time_limit=limit, stage_time=limit, refine_time=0)
             if res["plan"]:
                 single.append(dict(without=name, text=text))
             late += res["status"] == "timeout"
@@ -318,7 +324,7 @@ class WeekPlanner:
 
     def availability(self, inst: Instance, rows) -> list:
         """Food groups of which the request leaves fewer kinds than the guideline minimum."""
-        c, ok = self.corpus, np.zeros(len(self.corpus), dtype=bool)
+        c, ok = self.corpus.for_template(inst.template), np.zeros(len(self.corpus), dtype=bool)
         for d in range(inst.horizon):
             for j, s in enumerate(SLOTS):
                 ok |= rows.allowed(d, s, len(c)) & c.slot_mask[:, j]
@@ -423,7 +429,8 @@ class WeekPlanner:
 
     def check(self, plan: list, inst: Instance, rows=None) -> dict:
         """Recompute every guideline and request quantity from the plan, without the solver."""
-        c, v = self.corpus, evaluate(plan, inst, self.corpus)
+        c = self.corpus.for_template(inst.template)
+        v = evaluate(plan, inst, c)
         E = inst.energy
         out = dict(guideline_ok=v.feasible, flags=v.flags,
                    daily={x.q: dict(range=[x.L, x.U], values=[day_value(c, d, x.q) for d in plan])
@@ -431,9 +438,9 @@ class WeekPlanner:
                    meal_energy={s: dict(range=[E * a, E * b],
                                         values=[meal_energy(c, d.get(s, [])) for d in plan])
                                 for s, (a, b) in inst.structure.meal_energy.items()},
-                   weekly={x.q: dict(range=[x.X, x.Y], value=sum(day_value(c, d, x.q) for d in plan))
+                   weekly={x.q: dict(range=list(weekly_limits(c, plan, x)), value=sum(day_value(c, d, x.q) for d in plan))
                            for x in inst.weekly},
-                   coverage={x.group: dict(minimum=x.K, value=len(covered(c, plan, x.group)))
+                   coverage={x.name: dict(minimum=x.K, value=distinct(c, plan, x))
                              for x in inst.coverage},
                    frequency={x.group: dict(range=[x.a, x.b],
                                             value=meal_count(c, plan, x.group, x.min_g))

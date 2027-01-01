@@ -12,12 +12,13 @@ per dish in every field except `species_groups`:
 | `portion_g` | grams of one serving |
 | `nutr` | per serving: energy (kcal), protein, fat, carbohydrate, fibre (g), sodium (mg), saturated fat, sugar (g) |
 | `ingredients` | `{food: grams per serving}` |
-| `group_g` | grams per serving in each group of `GROUPS` in `slrweek/corpus.py`; `sweets` holds the weight of the whole dish or 0 |
+| `group_g` | grams per serving in each group of `GROUPS` in `src/weekplate/corpus.py`; `sweets` holds the weight of the whole dish or 0. Dairy and legumes use the [factors of US-DGA](templates.md#exchange-amounts), and the planner converts them for CN-2022 with `Corpus.for_template`, which also fills `soy`, `other_beans`, `tuber`, `grain`, `grain_dry`, `whole_dry` and `added_sugar` |
+| `estimates` | dry grain and added sugar per gram of an ingredient, see [templates.md](templates.md#dry-grain-and-added-sugar); CN-2022 finds no plan without it |
 | `ing_text` | lower-case English descriptions of all ingredients and the name, separated by ` | ` |
 | `ing_g` | grams of each description in `ing_text`; 0 for a name |
 
 `species_groups` maps every food in `ingredients` to its groups. Its keys, and those of `ingredients`, must be
-`species_key(description)` from `slrweek/taxonomy.py`; `food_groups` in `slrweek/taxonomy.py` proposes them from an
+`species_key(description)` from `src/weekplate/taxonomy.py`; `food_groups` in `src/weekplate/taxonomy.py` proposes them from an
 English description. Review the result: names mislead (eggplant is no egg). Exclusions and requests search `ing_text`, so foreign
 dish names must be described in English or the word lists in `taxonomy.py` and `assets/dish_rules.json` extended. The six
 subjective attributes (portable, generous and so on) come from a separate table in the format of `assets/dish_attributes.jsonl`,

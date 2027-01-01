@@ -12,7 +12,7 @@ from pathlib import Path
 
 from smoke_grid import PROFILES
 
-from slrweek import Profile, WeekPlanner
+from weekplate import Profile, WeekPlanner
 
 REQUESTS = ["这周不吃肉。", "不吃鸡蛋。", "不吃水果。", "不吃海鲜。", "不吃乳制品。", "不吃坚果。", "不吃牛肉。", "不吃猪肉。",
             "不吃土豆。", "不吃西红柿。", "不吃豆腐。", "不吃面条。", "不吃米饭。", "不喝牛奶。"]

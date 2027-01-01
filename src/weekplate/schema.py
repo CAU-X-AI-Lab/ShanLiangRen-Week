@@ -35,7 +35,7 @@ MATCH_FIELDS = ("type", "target", "scope", "strength", "priority", "params", "ex
 # minimum or a coverage requirement.  Excluding one of them completely is reported in advance
 # as a possible conflict with the trusted layer (never decided here).
 TRUSTED_REQUIRED = {
-    "CN-2022": ("dark_green", "fruit", "seafood", "legumes", "whole_grain", "egg", "dairy", "nuts"),
+    "CN-2022": ("dark_green", "fruit", "seafood", "legumes", "whole_grain", "egg", "dairy", "nuts", "red_meat", "poultry"),
     "US-DGA": ("dark_green", "fruit", "seafood", "legumes", "whole_grain"),
 }
 

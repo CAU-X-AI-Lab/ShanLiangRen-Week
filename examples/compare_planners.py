@@ -16,8 +16,8 @@ from pathlib import Path
 
 from daily_baseline import plan_days
 
-from slrweek import Profile, WeekPlanner
-from slrweek.api import DIETS
+from weekplate import Profile, WeekPlanner
+from weekplate.api import DIETS
 
 NHANES = Path(__file__).parent / "data" / "nhanes_adults.json"
 GOALS = ("maintain", "weight_loss", "muscle_gain", "cardiometabolic")

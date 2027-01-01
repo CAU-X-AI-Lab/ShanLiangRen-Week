@@ -19,7 +19,7 @@ import sys
 from collections import Counter
 from pathlib import Path
 
-from slrweek import Profile, WeekPlanner
+from weekplate import Profile, WeekPlanner
 
 ATTRIBUTE = ("attribute_match", "shared_meal", "time_dependent")
 SHOW = "--show" in sys.argv

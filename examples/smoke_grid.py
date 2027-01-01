@@ -10,9 +10,9 @@ import json
 import sys
 from pathlib import Path
 
-from slrweek import Profile, WeekPlanner
-from slrweek.api import DIETS
-from slrweek.evaluate import admissible
+from weekplate import Profile, WeekPlanner
+from weekplate.api import DIETS
+from weekplate.evaluate import admissible
 
 PROFILES = [
     dict(sex="F", age=34, height_cm=163, weight_kg=62, goal="weight_loss", template="CN-2022"),

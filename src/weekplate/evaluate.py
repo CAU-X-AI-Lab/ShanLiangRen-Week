@@ -47,6 +47,16 @@ def day_value(corpus: Corpus, day: dict, q: str, vec: np.ndarray | None = None) 
     return float(sum(vec[i] * p for items in day.values() for i, p in items))
 
 
+def weekly_limits(corpus: Corpus, plan: list, c) -> tuple[float, float]:
+    """Limits of a weekly amount; the lower one can depend on another amount of the plan."""
+    lo = c.X
+    if c.or_meals and meal_count(corpus, plan, c.q[2:], c.meal_g) >= c.or_meals:
+        lo = 0.0
+    if c.part_of:
+        lo = max(lo, c.part * sum(day_value(corpus, d, c.part_of) for d in plan) - c.credit)
+    return lo, c.Y
+
+
 def meal_energy(corpus: Corpus, items: list) -> float:
     return float(sum(corpus.nutr[i, NUTRIENTS.index("energy")] * p for i, p in items))
 
@@ -58,6 +68,13 @@ def covered(corpus: Corpus, plan: list, group: str) -> set[str]:
             for i, p in items:
                 s |= corpus.covered_species(i, group, p)
     return s
+
+
+def distinct(corpus: Corpus, plan: list, c) -> float:
+    """Distinct foods of a coverage rule: in the whole plan, or the mean over its days."""
+    if c.per_day:
+        return sum(len(covered(corpus, [day], c.group)) for day in plan) / max(1, len(plan))
+    return len(covered(corpus, plan, c.group))
 
 
 def meal_count(corpus: Corpus, plan: list, group: str, min_g: float) -> int:
@@ -117,9 +134,9 @@ def evaluate(plan: list, inst: Instance, corpus: Corpus) -> EvalResult:
         daily=all(in_range(day_value(corpus, d, c.q), c.L, c.U) for c in inst.daily for d in plan),
         meal_energy=all(in_range(meal_energy(corpus, d.get(s, [])), share[s][0] * E, share[s][1] * E)
                         for d in plan for s in SLOTS),
-        weekly=all(in_range(sum(day_value(corpus, d, c.q) for d in plan), c.X, c.Y)
+        weekly=all(in_range(sum(day_value(corpus, d, c.q) for d in plan), *weekly_limits(corpus, plan, c))
                    for c in inst.weekly),
-        coverage=all(len(covered(corpus, plan, c.group)) >= c.K for c in inst.coverage),
+        coverage=all(distinct(corpus, plan, c) >= c.K - EPS for c in inst.coverage),
         frequency=all(f.a <= meal_count(corpus, plan, f.group, f.min_g) <= f.b
                       for f in inst.frequency),
         repeat=_repetition_ok(plan, inst, corpus),

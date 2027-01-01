@@ -8,7 +8,7 @@ result has no optimality guarantee.  ``stages`` reports status and gap.
 
 Every soft requirement has a tolerance (0, 0.25 or 0.5 of its largest possible violation for priority 1, 2,
 3).  They play no part in the optimisation: the finished plan is "ok" if it meets them all and "best_effort" otherwise.  A stage that ends without a solution keeps the plan of the stage before it; the first one is replaced by a
-search for any plan that meets the guideline and the hard requirements.
+search for any plan that meets the guideline and the hard requirements (see ``_any_plan``).
 """
 from __future__ import annotations
 
@@ -24,6 +24,8 @@ from .week_model import build_week, clean_region, midpoint_cost, precheck
 
 TOLERANCE = (0.0, 0.25, 0.5)
 REPEAT_COST = 0.05
+FIRST_TRY = 30.0                       # seconds of the first search for any plan
+BLOCKS = ((0, 1, 2), (3, 4), (5, 6))   # days whose dishes are chosen together if that search finds none
 SUGAR_FREE, SUGAR_COST = 0.10, 5.0     # share of energy without a charge, charge per unit of the share above it
 _STATUS = {0: "optimal", 1: "time_limit", 2: "infeasible", 3: "unbounded", 4: "error"}
 
@@ -183,6 +185,49 @@ class Model:
                    gap=None if g is None or res.x is None or not np.isfinite(g) else round(float(g), 4))
         return res.x, (None if res.x is None else float(c @ res.x)), rec
 
+    def _day_of_columns(self) -> dict:
+        """Day of every column that belongs to one day."""
+        day = {j + k: d for j, (d, _, _) in enumerate(self.keys) for k in (0, self.nK)}
+        rows: dict = {}
+        for r, c in zip(self.B.R, self.B.C):
+            rows.setdefault(r, []).append(c)
+        for cols in rows.values():
+            days = {day[c] for c in cols if c < 2 * self.nK}
+            if len(days) == 1:
+                for c in cols:
+                    day.setdefault(c, next(iter(days)))
+        return day
+
+    def solve_in_blocks(self, cost: dict, T: float):
+        """Relax and fix.  All rules of the week hold in every step, but only the days up to the current block have whole
+        dishes, and the dishes of earlier blocks are fixed.  If a step has no solution, the block before is chosen again.
+        The last step has whole dishes on all days, so its solution is a plan.  If the first block has none, no plan exists."""
+        end, B, day = time.time() + T, self.B, self._day_of_columns()
+        integ, lb, ub = list(B.integ), list(B.lb), list(B.ub)
+        x, step, fixed, status, begun = None, 0, 0, "time_limit", time.time()
+        while end - time.time() > 0.1:
+            whole = {d for b in BLOCKS[:step + 1] for d in b}
+            keep = {d for b in BLOCKS[:fixed] for d in b}
+            for c, i in enumerate(integ):
+                B.integ[c] = i if day.get(c, -1) == -1 or day[c] in whole else 0
+            for j, (d, _, _) in enumerate(self.keys):
+                B.lb[j], B.ub[j] = (round(x[j]),) * 2 if d in keep else (lb[j], ub[j])
+            new, _, rec = self.solve(cost, end - time.time())
+            status = rec["status"]
+            if new is not None:
+                x, step = new, step + 1
+                fixed = step
+                if step == len(BLOCKS):
+                    break
+            elif status != "infeasible" or fixed == 0:
+                break
+            else:
+                fixed -= 1
+        found = step == len(BLOCKS)
+        B.integ[:], B.lb[:], B.ub[:] = integ, lb, ub
+        return (x if found else None), None, dict(status="feasible" if found else status, seconds=round(time.time() - begun, 2),
+                                                  found=found, gap=None)
+
     def refine(self, x, seconds: float):
         """Local search on the refinement cost, starting from the plan vector ``x``."""
         end, H, lb, ub = time.time() + seconds, self.inst.horizon, list(self.B.lb), list(self.B.ub)
@@ -220,27 +265,40 @@ class Model:
         return plan
 
 
+def _any_plan(m: Model, deadline: float, log: list):
+    """Any plan within the rules.  The time of this search varies a lot between similar models, so after ``FIRST_TRY``
+    seconds the days are planned in blocks, and the whole search only continues if that fails."""
+    for search, seconds in ((m.solve, FIRST_TRY), (m.solve_in_blocks, np.inf), (m.solve, np.inf)):
+        left = deadline - time.time()
+        if left <= 1.0:
+            log.append(dict(stage="feasibility", status="no_time_left", found=False))
+            return None
+        x, _, rec = search({}, min(seconds, left))
+        log.append(dict(stage="feasibility", **rec))
+        if x is not None or rec["status"] == "infeasible":
+            return x
+    return None
+
+
 def _run(m: Model, stage_time: float, refine_time: float, deadline: float, log: list):
     """Run the stages on the current model; returns the last plan vector or None."""
     best = None
     todo = [(f"requirements of priority {p}", m.L_cost(p)) for p in (1, 2, 3) if m.L_cost(p)]
     if not todo:
-        todo = [("feasibility", {})]
+        best = _any_plan(m, deadline, log)
     for name, cost in todo:
         left = deadline - time.time()
         if left <= 1.0:
             log.append(dict(stage=name, status="no_time_left", found=False))
             break
-        x, val, rec = m.solve(cost, min(stage_time, left) if cost else left)
+        x, val, rec = m.solve(cost, min(stage_time, left))
         log.append(dict(stage=name, **rec))
         if x is None:                                  # keep the plan of the stage before, or look for any plan
-            if best is None and cost and rec["status"] == "time_limit" and deadline - time.time() > 1.0:
-                best, _, rec = m.solve({}, deadline - time.time())
-                log.append(dict(stage="feasibility", **rec))
+            if best is None and rec["status"] == "time_limit":
+                best = _any_plan(m, deadline, log)
             break
         best = x
-        if cost:
-            m.B.row(list(cost), list(cost.values()), -np.inf, val + 1e-6)
+        m.B.row(list(cost), list(cost.values()), -np.inf, val + 1e-6)
     left = min(refine_time, deadline - time.time())
     if best is not None and left > 1.0:
         best, rec = m.refine(best, left)

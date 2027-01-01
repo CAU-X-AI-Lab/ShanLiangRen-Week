@@ -12,7 +12,7 @@ class AnthropicClient:
             import anthropic                   # reads ANTHROPIC_API_KEY from the environment
         except ImportError:
             raise RuntimeError("the llm compiler needs the anthropic package: "
-                               "pip install 'slrweek[llm]'") from None
+                               "pip install 'weekplate[llm]'") from None
         self._sdk = anthropic.Anthropic()
         self.model, self.effort, self.max_tokens = model, effort, max_tokens
 

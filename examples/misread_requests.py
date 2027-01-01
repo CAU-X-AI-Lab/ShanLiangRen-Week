@@ -12,7 +12,7 @@ from pathlib import Path
 
 from score_compiler import judge, norm
 
-from slrweek import Profile, WeekPlanner
+from weekplate import Profile, WeekPlanner
 
 
 def main():

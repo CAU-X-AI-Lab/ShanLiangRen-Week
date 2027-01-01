@@ -113,7 +113,18 @@ def pref_pools(inst: Instance, corpus: Corpus, comp: Compiled, k: int = 40,
             for c in inst.weekly:
                 if c.q.startswith("g:") and c.X > 0:
                     grams = qty_vector(corpus, c.q)
-                    car = np.where(mask & (grams >= 0.5 * c.X / inst.horizon) & compat)[0]
+                    can = np.where(mask & compat, grams, 0.0)
+                    least = 0.5 * c.X / inst.horizon
+                    if inst.template == "CN-2022":               # no dish holds half of the grains of a day
+                        least = min(least, 0.6 * float(can.max()))
+                    car = np.where((can >= least) & (can > 0))[0]
+                    if len(car):
+                        cov_res.append(int(car[np.argsort(-score[car])[d % len(car)]]))
+            # ---- one source of every food class that must appear in the week
+            for c in inst.coverage:
+                if c.K == 1:
+                    car = np.unique(np.concatenate([*corpus.inverted(c.group).values(), np.array([], dtype=int)])).astype(int)
+                    car = car[mask[car] & compat[car]]
                     if len(car):
                         cov_res.append(int(car[np.argsort(-score[car])[d % len(car)]]))
             # ---- reserved set and the pre-written cut

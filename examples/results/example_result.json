@@ -4,368 +4,112 @@
   {
    "breakfast": [
     {
+     "dish": "Egg salad, made with mayonnaise",
+     "fdc_id": 2707182,
+     "portion": 0.5,
+     "grams": 34.0
+    },
+    {
+     "dish": "Cream of rice",
+     "fdc_id": 2708415,
+     "portion": 1.5,
+     "grams": 360.0
+    },
+    {
+     "dish": "Fruit salad, fresh or raw, excluding citrus fruits, no dressing",
+     "fdc_id": 2709287,
+     "portion": 1.3333,
+     "grams": 200.0
+    }
+   ],
+   "lunch": [
+    {
      "dish": "Yogurt, Greek, whole milk, fruit",
      "fdc_id": 2705430,
      "portion": 1.5,
      "grams": 225.0
     },
     {
-     "dish": "Grits, regular or quick, made with water, no added fat",
-     "fdc_id": 2708365,
-     "portion": 1.3084,
-     "grams": 314.0
-    }
-   ],
-   "lunch": [
-    {
-     "dish": "Yogurt, Greek, whole milk, plain",
-     "fdc_id": 2705422,
-     "portion": 1.5,
-     "grams": 225.0
+     "dish": "Shrimp and noodles with tomato sauce",
+     "fdc_id": 2706559,
+     "portion": 0.9145,
+     "grams": 204.8
     },
     {
-     "dish": "Pinto beans and brown rice",
-     "fdc_id": 2709036,
-     "portion": 1.2032,
-     "grams": 204.5
-    }
-   ],
-   "dinner": [
-    {
-     "dish": "Beans, from dried, NS as to type, fat added",
-     "fdc_id": 2707348,
-     "portion": 0.9224,
-     "grams": 170.6
-    },
-    {
-     "dish": "Pasta, gluten free",
-     "fdc_id": 2708359,
-     "portion": 1.197,
-     "grams": 167.6
-    }
-   ],
-   "snack": [
-    {
-     "dish": "Yogurt, whole milk, fruit",
-     "fdc_id": 2705426,
-     "portion": 1.4806,
-     "grams": 167.3
-    }
-   ]
-  },
-  {
-   "breakfast": [
-    {
-     "dish": "Yogurt, Greek, nonfat milk, plain",
-     "fdc_id": 2705424,
-     "portion": 1.5,
-     "grams": 225.0
-    },
-    {
-     "dish": "Egg, whole, boiled or poached",
-     "fdc_id": 2707154,
-     "portion": 1.5,
-     "grams": 75.0
-    },
-    {
-     "dish": "Oatmeal, instant, plain, made with water, no added fat",
-     "fdc_id": 2708387,
-     "portion": 1.2539,
-     "grams": 300.9
-    }
-   ],
-   "lunch": [
-    {
-     "dish": "Pasta with vegetables, no sauce or dressing",
-     "fdc_id": 2708827,
-     "portion": 0.9717,
-     "grams": 145.8
-    },
-    {
-     "dish": "Potato salad with egg, made with light mayonnaise",
-     "fdc_id": 2709533,
-     "portion": 1.3517,
-     "grams": 371.7
+     "dish": "Jai, Monk's Food",
+     "fdc_id": 2710037,
+     "portion": 1.4677,
+     "grams": 275.9
     }
    ],
    "dinner": [
     {
      "dish": "Pork with chili and tomatoes",
      "fdc_id": 2706411,
-     "portion": 1.1406,
-     "grams": 269.2
-    },
-    {
-     "dish": "Long rice noodles, made from mung beans, cooked",
-     "fdc_id": 2708355,
-     "portion": 1.5,
-     "grams": 285.0
-    },
-    {
-     "dish": "Classic mixed vegetables, canned, reduced sodium, cooked with oil",
-     "fdc_id": 2710024,
-     "portion": 0.5113,
-     "grams": 94.6
-    }
-   ],
-   "snack": [
-    {
-     "dish": "Yogurt, NS as to type of milk or flavor",
-     "fdc_id": 2705416,
      "portion": 0.5,
-     "grams": 56.5
+     "grams": 118.0
     },
     {
-     "dish": "Pear, Asian, raw",
-     "fdc_id": 2709255,
-     "portion": 0.8362,
-     "grams": 230.0
-    }
-   ]
-  },
-  {
-   "breakfast": [
-    {
-     "dish": "Yogurt, whole milk, fruit",
-     "fdc_id": 2705426,
-     "portion": 1.1529,
-     "grams": 130.3
-    },
-    {
-     "dish": "Egg salad, made with mayonnaise",
-     "fdc_id": 2707182,
-     "portion": 0.7054,
-     "grams": 48.0
-    },
-    {
-     "dish": "Cornmeal mush, no added fat",
-     "fdc_id": 2708374,
-     "portion": 1.3166,
-     "grams": 316.0
-    }
-   ],
-   "lunch": [
-    {
-     "dish": "Yogurt, Greek, whole milk, plain",
-     "fdc_id": 2705422,
-     "portion": 1.5,
-     "grams": 225.0
-    },
-    {
-     "dish": "Rice, brown, with dark green vegetables, NS as to fat",
-     "fdc_id": 2709052,
-     "portion": 1.0463,
-     "grams": 197.8
-    },
-    {
-     "dish": "Collards, fresh, cooked with oil",
-     "fdc_id": 2709582,
-     "portion": 1.233,
-     "grams": 166.5
-    },
-    {
-     "dish": "Greens, fresh, cooked, no added fat",
-     "fdc_id": 2709593,
-     "portion": 1.5,
-     "grams": 195.0
-    }
-   ],
-   "dinner": [
-    {
-     "dish": "Shrimp and vegetables including carrots, broccoli, and/or dark-green leafy; no potatoes, no sauce",
-     "fdc_id": 2706851,
-     "portion": 0.5242,
-     "grams": 84.9
+     "dish": "Lentil curry",
+     "fdc_id": 2707431,
+     "portion": 0.5945,
+     "grams": 142.7
     },
     {
      "dish": "Pasta, vegetable, cooked",
      "fdc_id": 2708351,
      "portion": 1.5,
      "grams": 210.0
-    },
-    {
-     "dish": "Berries, frozen",
-     "fdc_id": 2709272,
-     "portion": 1.4328,
-     "grams": 214.9
-    },
-    {
-     "dish": "Green peas, canned, reduced sodium, cooked, no added fat",
-     "fdc_id": 2709972,
-     "portion": 0.5,
-     "grams": 80.0
     }
    ],
    "snack": [
     {
-     "dish": "Breadsticks, hard, reduced sodium",
-     "fdc_id": 2707691,
-     "portion": 1.366,
-     "grams": 41.0
+     "dish": "Yogurt, NFS",
+     "fdc_id": 2705414,
+     "portion": 0.9124,
+     "grams": 103.1
+    },
+    {
+     "dish": "Breakfast tart, lowfat",
+     "fdc_id": 2708078,
+     "portion": 0.8782,
+     "grams": 45.7
     }
    ]
   },
   {
    "breakfast": [
     {
-     "dish": "Scrapple, cooked",
-     "fdc_id": 2706198,
-     "portion": 0.5,
-     "grams": 15.0
+     "dish": "Yogurt, liquid",
+     "fdc_id": 2705442,
+     "portion": 1.029,
+     "grams": 154.3
     },
     {
-     "dish": "Egg, whole, boiled or poached",
-     "fdc_id": 2707154,
-     "portion": 1.5,
-     "grams": 75.0
+     "dish": "Almonds, NFS",
+     "fdc_id": 2707485,
+     "portion": 0.9258,
+     "grams": 27.8
     },
     {
-     "dish": "Cream of rice",
-     "fdc_id": 2708415,
+     "dish": "Grits, regular or quick, made with water, no added fat",
+     "fdc_id": 2708365,
      "portion": 1.5,
      "grams": 360.0
     }
    ],
    "lunch": [
     {
-     "dish": "Shrimp and vegetables excluding carrots, broccoli, and dark-green leafy; no potatoes, no sauce",
-     "fdc_id": 2706852,
-     "portion": 1.5,
-     "grams": 243.0
+     "dish": "Lamb or mutton, rice, and vegetables  including carrots, broccoli, and/or dark-green leafy; gravy",
+     "fdc_id": 2706658,
+     "portion": 0.9568,
+     "grams": 241.1
     },
     {
-     "dish": "Quinoa, no added fat",
-     "fdc_id": 2708400,
-     "portion": 1.1265,
-     "grams": 191.5
-    },
-    {
-     "dish": "Spinach salad, no dressing",
-     "fdc_id": 2709831,
-     "portion": 0.772,
-     "grams": 57.1
-    },
-    {
-     "dish": "Classic mixed vegetables, canned, reduced sodium, cooked, no added fat",
-     "fdc_id": 2710022,
-     "portion": 0.5476,
-     "grams": 98.6
-    }
-   ],
-   "dinner": [
-    {
-     "dish": "Shrimp and noodles, no sauce",
-     "fdc_id": 2706553,
-     "portion": 1.5,
-     "grams": 235.5
-    },
-    {
-     "dish": "Greens, frozen, cooked, no added fat",
-     "fdc_id": 2709594,
-     "portion": 1.5,
-     "grams": 255.0
-    },
-    {
-     "dish": "Kale, raw",
-     "fdc_id": 2709599,
-     "portion": 1.5,
-     "grams": 45.0
-    },
-    {
-     "dish": "Artichoke",
-     "fdc_id": 2709766,
-     "portion": 1.5,
-     "grams": 225.0
-    }
-   ],
-   "snack": [
-    {
-     "dish": "Grapefruit, raw",
-     "fdc_id": 2709165,
-     "portion": 1.4655,
-     "grams": 451.4
-    }
-   ]
-  },
-  {
-   "breakfast": [
-    {
-     "dish": "Yogurt, Greek, whole milk, flavors other than fruit",
-     "fdc_id": 2705438,
-     "portion": 1.5,
-     "grams": 225.0
-    },
-    {
-     "dish": "Egg, whole, fried with oil",
-     "fdc_id": 2707158,
-     "portion": 0.9188,
-     "grams": 50.5
-    },
-    {
-     "dish": "Bread, chappatti or roti",
-     "fdc_id": 2707713,
-     "portion": 1.2666,
-     "grams": 38.0
-    }
-   ],
-   "lunch": [
-    {
-     "dish": "Pork and vegetables, Hawaiian style",
-     "fdc_id": 2706761,
-     "portion": 1.0178,
-     "grams": 256.5
-    },
-    {
-     "dish": "Pasta, gluten free",
-     "fdc_id": 2708359,
-     "portion": 1.5,
-     "grams": 210.0
-    }
-   ],
-   "dinner": [
-    {
-     "dish": "Black beans and brown rice",
-     "fdc_id": 2709035,
-     "portion": 1.5,
-     "grams": 255.0
-    },
-    {
-     "dish": "Jai, Monk's Food",
-     "fdc_id": 2710037,
-     "portion": 1.5,
-     "grams": 282.0
-    }
-   ],
-   "snack": [
-    {
-     "dish": "Yogurt, NS as to type of milk, fruit",
-     "fdc_id": 2705425,
-     "portion": 1.5,
-     "grams": 169.5
-    }
-   ]
-  },
-  {
-   "breakfast": [
-    {
-     "dish": "Yogurt, Greek, nonfat milk, plain",
-     "fdc_id": 2705424,
-     "portion": 1.5,
-     "grams": 225.0
-    },
-    {
-     "dish": "Cream of rice",
-     "fdc_id": 2708415,
-     "portion": 1.5,
-     "grams": 360.0
-    }
-   ],
-   "lunch": [
-    {
-     "dish": "Pinto beans and white rice",
-     "fdc_id": 2708995,
-     "portion": 1.5,
-     "grams": 255.0
+     "dish": "Fruit, NFS",
+     "fdc_id": 2709213,
+     "portion": 1.4546,
+     "grams": 269.1
     },
     {
      "dish": "Classic mixed vegetables, canned, reduced sodium, cooked, no added fat",
@@ -376,30 +120,188 @@
    ],
    "dinner": [
     {
-     "dish": "Noodles, whole grain, cooked",
-     "fdc_id": 2708353,
-     "portion": 1.2644,
-     "grams": 202.3
+     "dish": "Shrimp and vegetables including carrots, broccoli, and/or dark-green leafy; no potatoes, no sauce",
+     "fdc_id": 2706851,
+     "portion": 0.9561,
+     "grams": 154.9
     },
     {
-     "dish": "Hayacas, Puerto Rican style",
-     "fdc_id": 2708718,
-     "portion": 1.5,
-     "grams": 142.5
+     "dish": "Bao bun",
+     "fdc_id": 2708724,
+     "portion": 0.8888,
+     "grams": 88.9
     },
     {
-     "dish": "Soup, fruit",
-     "fdc_id": 2709311,
-     "portion": 1.3517,
-     "grams": 331.2
+     "dish": "Potato salad with egg, made with light mayonnaise",
+     "fdc_id": 2709533,
+     "portion": 0.5,
+     "grams": 137.5
     }
    ],
    "snack": [
     {
-     "dish": "Pistachio nuts, NFS",
-     "fdc_id": 2707527,
-     "portion": 1.2072,
-     "grams": 36.2
+     "dish": "Yogurt, Greek, nonfat milk, fruit",
+     "fdc_id": 2705432,
+     "portion": 1.452,
+     "grams": 217.8
+    },
+    {
+     "dish": "Breadsticks, hard, reduced sodium",
+     "fdc_id": 2707691,
+     "portion": 0.6606,
+     "grams": 19.8
+    }
+   ]
+  },
+  {
+   "breakfast": [
+    {
+     "dish": "Egg salad, made with mayonnaise",
+     "fdc_id": 2707182,
+     "portion": 0.5,
+     "grams": 34.0
+    },
+    {
+     "dish": "Cream of rice",
+     "fdc_id": 2708415,
+     "portion": 1.5,
+     "grams": 360.0
+    },
+    {
+     "dish": "Fruit salad, fresh or raw, including citrus fruits, no dressing",
+     "fdc_id": 2709288,
+     "portion": 1.3333,
+     "grams": 200.0
+    }
+   ],
+   "lunch": [
+    {
+     "dish": "Yogurt, whole milk, fruit",
+     "fdc_id": 2705426,
+     "portion": 1.5,
+     "grams": 169.5
+    },
+    {
+     "dish": "Moo Goo Gai Pan",
+     "fdc_id": 2706795,
+     "portion": 0.5,
+     "grams": 108.0
+    },
+    {
+     "dish": "Split peas, from dried, no added fat",
+     "fdc_id": 2707420,
+     "portion": 1.1796,
+     "grams": 212.3
+    },
+    {
+     "dish": "Long rice noodles, made from mung beans, cooked",
+     "fdc_id": 2708355,
+     "portion": 0.6457,
+     "grams": 122.7
+    }
+   ],
+   "dinner": [
+    {
+     "dish": "Fish curry",
+     "fdc_id": 2706460,
+     "portion": 0.8864,
+     "grams": 212.7
+    },
+    {
+     "dish": "Soy nuts",
+     "fdc_id": 2707433,
+     "portion": 0.5827,
+     "grams": 55.4
+    },
+    {
+     "dish": "Green peas, canned, reduced sodium, cooked, no added fat",
+     "fdc_id": 2709972,
+     "portion": 0.7204,
+     "grams": 115.3
+    }
+   ],
+   "snack": [
+    {
+     "dish": "Yogurt, NFS",
+     "fdc_id": 2705414,
+     "portion": 1.4124,
+     "grams": 159.6
+    },
+    {
+     "dish": "Tortilla chips, reduced sodium",
+     "fdc_id": 2708212,
+     "portion": 0.6131,
+     "grams": 18.4
+    }
+   ]
+  },
+  {
+   "breakfast": [
+    {
+     "dish": "Yogurt, Greek, whole milk, flavors other than fruit",
+     "fdc_id": 2705438,
+     "portion": 1.1893,
+     "grams": 178.4
+    },
+    {
+     "dish": "Bacon, NS as to type of meat, reduced sodium, cooked",
+     "fdc_id": 2705886,
+     "portion": 0.5,
+     "grams": 15.0
+    },
+    {
+     "dish": "Apple salad with dressing",
+     "fdc_id": 2709293,
+     "portion": 1.0771,
+     "grams": 147.6
+    }
+   ],
+   "lunch": [
+    {
+     "dish": "Stuffed tomato, with rice, meatless",
+     "fdc_id": 2709076,
+     "portion": 1.5,
+     "grams": 223.5
+    },
+    {
+     "dish": "Potato salad with egg, made with any type of fat free dressing",
+     "fdc_id": 2709540,
+     "portion": 1.5,
+     "grams": 412.5
+    }
+   ],
+   "dinner": [
+    {
+     "dish": "Shrimp and vegetables including carrots, broccoli, and/or dark-green leafy; no potatoes, no sauce",
+     "fdc_id": 2706851,
+     "portion": 0.9044,
+     "grams": 146.5
+    },
+    {
+     "dish": "Pasta, gluten free",
+     "fdc_id": 2708359,
+     "portion": 1.5,
+     "grams": 210.0
+    },
+    {
+     "dish": "Artichoke",
+     "fdc_id": 2709766,
+     "portion": 0.6714,
+     "grams": 100.7
+    }
+   ],
+   "snack": [
+    {
+     "dish": "Yogurt, NS as to type of milk, fruit",
+     "fdc_id": 2705425,
+     "portion": 1.4536,
+     "grams": 164.3
+    },
+    {
+     "dish": "Dragon fruit",
+     "fdc_id": 2709234,
+     "portion": 1.2128,
+     "grams": 91.0
     }
    ]
   },
@@ -408,45 +310,155 @@
     {
      "dish": "Yogurt, Greek, whole milk, fruit",
      "fdc_id": 2705430,
-     "portion": 1.4572,
-     "grams": 218.6
+     "portion": 1.1554,
+     "grams": 173.3
     },
     {
-     "dish": "Berries, frozen",
-     "fdc_id": 2709272,
+     "dish": "Egg, whole, boiled or poached",
+     "fdc_id": 2707154,
+     "portion": 1.1649,
+     "grams": 58.2
+    },
+    {
+     "dish": "Upma",
+     "fdc_id": 2709128,
      "portion": 1.5,
-     "grams": 225.0
+     "grams": 255.0
     }
    ],
    "lunch": [
     {
-     "dish": "Fish sandwich, fried, on white bun",
-     "fdc_id": 2707027,
-     "portion": 1.1875,
-     "grams": 154.4
+     "dish": "Yogurt, whole milk, flavors other than fruit",
+     "fdc_id": 2705434,
+     "portion": 1.5,
+     "grams": 169.5
     },
     {
-     "dish": "Jai, Monk's Food",
-     "fdc_id": 2710037,
+     "dish": "Rice, white, with lentils, fat added",
+     "fdc_id": 2709030,
      "portion": 1.5,
-     "grams": 282.0
+     "grams": 310.5
     }
    ],
    "dinner": [
     {
-     "dish": "Beans, NFS",
-     "fdc_id": 2707347,
-     "portion": 1.4741,
-     "grams": 272.7
+     "dish": "Soybean curd",
+     "fdc_id": 2707435,
+     "portion": 0.5,
+     "grams": 124.0
     },
     {
-     "dish": "Green peas, canned, reduced sodium, cooked with oil",
-     "fdc_id": 2709974,
-     "portion": 0.5,
-     "grams": 82.5
+     "dish": "Rice, white, with lentils, no added fat",
+     "fdc_id": 2709031,
+     "portion": 1.4675,
+     "grams": 290.6
+    },
+    {
+     "dish": "Fruit, NFS",
+     "fdc_id": 2709213,
+     "portion": 1.0811,
+     "grams": 200.0
+    },
+    {
+     "dish": "Classic mixed vegetables, canned, reduced sodium, cooked, no added fat",
+     "fdc_id": 2710022,
+     "portion": 0.9685,
+     "grams": 174.3
     }
    ],
    "snack": [
+    {
+     "dish": "Crackers, wheat, reduced sodium",
+     "fdc_id": 2708144,
+     "portion": 1.5,
+     "grams": 45.0
+    }
+   ]
+  },
+  {
+   "breakfast": [
+    {
+     "dish": "Egg, whole, fried with animal fat or meat drippings",
+     "fdc_id": 2707160,
+     "portion": 1.5,
+     "grams": 82.5
+    },
+    {
+     "dish": "Grits, regular or quick, made with water, no added fat",
+     "fdc_id": 2708365,
+     "portion": 1.5,
+     "grams": 360.0
+    },
+    {
+     "dish": "Ambrosia",
+     "fdc_id": 2709286,
+     "portion": 0.806,
+     "grams": 155.6
+    }
+   ],
+   "lunch": [
+    {
+     "dish": "Yogurt, low fat milk, fruit",
+     "fdc_id": 2705427,
+     "portion": 1.3521,
+     "grams": 152.8
+    },
+    {
+     "dish": "Chicken or turkey hash",
+     "fdc_id": 2706527,
+     "portion": 0.5,
+     "grams": 95.0
+    },
+    {
+     "dish": "Pasta, gluten free",
+     "fdc_id": 2708359,
+     "portion": 1.5,
+     "grams": 210.0
+    }
+   ],
+   "dinner": [
+    {
+     "dish": "Pork with chili and tomatoes",
+     "fdc_id": 2706411,
+     "portion": 0.5,
+     "grams": 118.0
+    },
+    {
+     "dish": "Lentil curry",
+     "fdc_id": 2707431,
+     "portion": 0.5,
+     "grams": 120.0
+    },
+    {
+     "dish": "Rice, white, with lentils, NS as to fat",
+     "fdc_id": 2709029,
+     "portion": 1.0087,
+     "grams": 208.8
+    },
+    {
+     "dish": "Carrots, canned, reduced sodium, cooked with oil",
+     "fdc_id": 2709680,
+     "portion": 0.8163,
+     "grams": 130.6
+    }
+   ],
+   "snack": [
+    {
+     "dish": "Yogurt, Greek, nonfat milk, fruit",
+     "fdc_id": 2705432,
+     "portion": 1.2387,
+     "grams": 185.8
+    },
+    {
+     "dish": "Persimmon, dried",
+     "fdc_id": 2709209,
+     "portion": 0.5,
+     "grams": 15.0
+    }
+   ]
+  },
+  {
+   "breakfast": [
     {
      "dish": "Yogurt, liquid",
      "fdc_id": 2705442,
@@ -454,10 +466,70 @@
      "grams": 225.0
     },
     {
-     "dish": "Pistachio nuts, unsalted",
-     "fdc_id": 2707530,
+     "dish": "Egg, whole, boiled or poached",
+     "fdc_id": 2707154,
+     "portion": 0.9361,
+     "grams": 46.8
+    },
+    {
+     "dish": "Cereal, shredded wheat, plain",
+     "fdc_id": 2708479,
+     "portion": 1.5,
+     "grams": 67.5
+    }
+   ],
+   "lunch": [
+    {
+     "dish": "Yogurt, NS as to type of milk, fruit",
+     "fdc_id": 2705425,
+     "portion": 1.4945,
+     "grams": 168.9
+    },
+    {
+     "dish": "Soup, peanut",
+     "fdc_id": 2707547,
      "portion": 0.5,
-     "grams": 15.0
+     "grams": 122.5
+    },
+    {
+     "dish": "Beans and rice, with meat",
+     "fdc_id": 2708992,
+     "portion": 1.1149,
+     "grams": 189.5
+    },
+    {
+     "dish": "Winter squash, cooked, no added fat",
+     "fdc_id": 2709694,
+     "portion": 0.5,
+     "grams": 112.5
+    }
+   ],
+   "dinner": [
+    {
+     "dish": "Shrimp and noodles with tomato sauce",
+     "fdc_id": 2706559,
+     "portion": 1.3547,
+     "grams": 303.5
+    },
+    {
+     "dish": "Beef, tofu, and vegetables excluding carrots, broccoli,  and dark-green leafy; no potatoes, soy-based sauce",
+     "fdc_id": 2706745,
+     "portion": 0.5,
+     "grams": 108.5
+    }
+   ],
+   "snack": [
+    {
+     "dish": "Tortilla chips, reduced sodium",
+     "fdc_id": 2708212,
+     "portion": 1.1096,
+     "grams": 33.3
+    },
+    {
+     "dish": "Berries, frozen",
+     "fdc_id": 2709272,
+     "portion": 1.3333,
+     "grams": 200.0
     }
    ]
   }
@@ -677,28 +749,28 @@
      1956.394
     ],
     "values": [
-     1785.413068,
-     1778.5379800000003,
-     1778.5468479999997,
-     1778.5405199999998,
-     1778.546484,
-     1755.4403900000002,
-     1748.9502650000002
+     1956.398866,
+     1956.3968839999998,
+     1826.9522829999999,
+     1845.0866879999999,
+     1951.33608,
+     1935.8781089999998,
+     1888.9540869999996
     ]
    },
    "protein": {
     "range": [
      44.4635,
-     111.15875
+     88.927
     ],
     "values": [
-     78.64068212000001,
-     92.85386628999998,
-     76.04400879,
-     87.52496039999998,
-     86.97560347999999,
-     77.9440855,
-     90.4191689
+     88.7797352,
+     85.56345942,
+     88.92479718999999,
+     64.09373821,
+     82.86011779999998,
+     85.74975500999999,
+     81.31398003
     ]
    },
    "fat": {
@@ -707,13 +779,13 @@
      59.284666666666666
     ],
     "values": [
-     49.403743479999996,
-     49.40363679000001,
-     52.19362119,
-     50.5302147,
-     51.115317239999996,
-     49.403989,
-     59.28493979999999
+     51.929450259999996,
+     59.285118000000004,
+     52.84840903999999,
+     58.44541159999999,
+     55.36232985,
+     49.48488269,
+     57.13760746
     ]
    },
    "carb": {
@@ -722,13 +794,13 @@
      289.01275
     ],
     "values": [
-     255.66509914000002,
-     246.29040278,
-     255.66428345999998,
-     255.6661033,
-     244.82877972,
-     261.26938279999996,
-     222.31829629999996
+     284.72700276,
+     274.951199,
+     255.66022234,
+     268.37070622,
+     288.7360634,
+     286.73368774,
+     268.94366567
     ]
    },
    "fiber": {
@@ -737,13 +809,13 @@
      70
     ],
     "values": [
-     30.312675600000002,
-     27.1770724,
-     44.204277700000006,
-     42.638292,
-     30.147032399999997,
-     35.936936,
-     43.2867605
+     26.260239400000003,
+     24.999964,
+     41.634008699999995,
+     25.000222400000002,
+     41.470088,
+     27.6607125,
+     37.0304448
     ]
    },
    "sodium": {
@@ -752,194 +824,280 @@
      2000.0
     ],
     "values": [
-     1249.9959179999998,
-     1673.7073379999997,
-     1671.903547,
-     1825.41995,
-     1551.887472,
-     1655.6046800000001,
-     1498.6608950000002
+     1999.9977800000001,
+     1904.4325279999996,
+     1999.962363,
+     1702.157071,
+     1728.9146850000002,
+     1932.3314659999999,
+     2000.0124709999998
+    ]
+   },
+   "g:vegetable": {
+    "range": [
+     300,
+     1000
+    ],
+    "values": [
+     303.53121520649245,
+     322.9746328661482,
+     299.9900462156601,
+     351.9643308318082,
+     299.9991617425683,
+     299.9937751630399,
+     301.4115617447428
+    ]
+   },
+   "g:fruit+dried_fruit": {
+    "range": [
+     200,
+     700
+    ],
+    "values": [
+     199.99500000000003,
+     269.101,
+     199.99499999999995,
+     199.9989531214529,
+     200.0035,
+     200.0081894736842,
+     199.99499999999998
+    ]
+   },
+   "g:dairy": {
+    "range": [
+     300,
+     1000
+    ],
+    "values": [
+     300.0045769078757,
+     300.002490624275,
+     300.0005934306189,
+     300.001160578586,
+     299.9947309826861,
+     300.0077344025482,
+     299.9964144921797
     ]
    }
   },
   "meal_energy": {
    "breakfast": {
     "range": [
-     266.781,
-     622.4889999999999
+     444.635,
+     533.562
     ],
     "values": [
-     438.62928,
-     444.63648,
-     444.640786,
-     389.7,
-     444.6393,
-     381.15,
-     366.1812
+     453.77705,
+     489.1075199999999,
+     447.7772,
+     489.09365999999994,
+     502.71375,
+     480.5685,
+     475.08115
     ]
    },
    "lunch": {
     "range": [
-     444.635,
-     800.343
+     533.562,
+     711.416
     ],
     "values": [
-     546.95216,
-     622.493625,
-     622.48839,
-     622.48344,
-     604.172184,
-     544.65,
-     533.525
+     696.55288,
+     622.469768,
+     605.66748,
+     539.22,
+     626.775,
+     622.492189,
+     613.5254649999999
     ]
    },
    "dinner": {
     "range": [
-     444.635,
-     800.343
+     533.562,
+     622.4889999999999
     ],
     "values": [
-     622.48536,
-     562.281775,
-     533.5644719999999,
-     576.78,
-     572.1,
-     622.48487,
-     595.4440649999999
+     539.2747999999999,
+     578.035476,
+     533.540705,
+     602.161404,
+     622.4973299999999,
+     622.49927,
+     533.5717520000001
     ]
    },
    "snack": {
     "range": [
      0.0,
-     355.708
+     266.781
     ],
     "values": [
-     177.34626799999998,
-     149.1261,
-     177.8532,
-     189.57708000000002,
-     157.635,
-     207.15552,
-     253.8
+     266.794136,
+     266.78412,
+     239.966898,
+     214.611624,
+     199.35000000000002,
+     210.31814999999997,
+     266.77572
     ]
    }
   },
   "weekly": {
+   "g:grain_dry": {
+    "range": [
+     1400.0,
+     2100.0
+    ],
+    "value": 1400.0047033289
+   },
+   "g:whole_dry": {
+    "range": [
+     350.0,
+     1050.0
+    ],
+    "value": 349.9996044
+   },
    "g:seafood": {
     "range": [
-     225.0,
+     0.0,
      375.0
     ],
-    "value": 225.00342277755556
+    "value": 225.00039174228934
    },
    "g:red_meat+poultry": {
     "range": [
      225.0,
      375.0
     ],
-    "value": 224.99604261750963
+    "value": 267.25578484378235
    },
    "g:egg": {
     "range": [
      300,
      350.0
     ],
-    "value": 300.0037278992109
+    "value": 299.99941323923053
    },
    "g:dairy": {
     "range": [
      2100,
-     4900
+     3500.0
     ],
-    "value": 2100.0083962853237
+    "value": 2100.0077014187696
    },
-   "g:legumes": {
+   "g:soy": {
     "range": [
      262.5,
-     1750
+     437.5
     ],
-    "value": 1077.464497591342
+    "value": 262.4919745535714
    },
    "g:nuts_seeds": {
     "range": [
      50,
      70.0
     ],
-    "value": 50.766
+    "value": 50.00061146853273
+   },
+   "g:tuber": {
+    "range": [
+     350,
+     700.0
+    ],
+    "value": 443.679746
    },
    "g:vegetable": {
     "range": [
      2100,
-     5600
+     3500.0
     ],
-    "value": 2207.063324110807
+    "value": 2179.86472377046
    },
    "g:dark_green+red_orange": {
     "range": [
-     1050,
-     5600
+     1089.93236188523,
+     3500.0
     ],
-    "value": 1050.0003237093042
+    "value": 1161.3481922291808
    },
    "g:fruit+dried_fruit": {
     "range": [
      1400,
      2450.0
     ],
-    "value": 1400.0263156988299
+    "value": 1469.0966425951372
+   },
+   "g:added_sugar": {
+    "range": [
+     0,
+     175
+    ],
+    "value": 161.7307030941
    }
   },
   "coverage": {
    "any_food": {
     "minimum": 25,
-    "value": 45
+    "value": 49
    },
-   "dark_green": {
+   "grain+tuber+other_beans": {
+    "minimum": 5,
+    "value": 10
+   },
+   "vegetable+fruit+dried_fruit": {
+    "minimum": 10,
+    "value": 25
+   },
+   "red_meat+poultry+egg+seafood": {
+    "minimum": 5,
+    "value": 8
+   },
+   "soy+nuts_seeds+dairy": {
+    "minimum": 5,
+    "value": 5
+   },
+   "any_food per day": {
+    "minimum": 12,
+    "value": 20.428571428571427
+   },
+   "grain+tuber+other_beans per day": {
     "minimum": 3,
-    "value": 6
+    "value": 4.285714285714286
    },
-   "fruit": {
+   "vegetable+fruit+dried_fruit per day": {
     "minimum": 4,
-    "value": 9
+    "value": 10.857142857142858
    },
-   "seafood": {
-    "minimum": 2,
-    "value": 2
-   },
-   "legumes": {
-    "minimum": 2,
-    "value": 3
-   },
-   "whole_grain": {
-    "minimum": 2,
-    "value": 4
-   }
-  },
-  "frequency": {
-   "seafood": {
-    "range": [
-     2,
-     7
-    ],
+   "red_meat+poultry+egg+seafood per day": {
+    "minimum": 3,
     "value": 3.0
    },
-   "sweets": {
-    "range": [
-     0,
-     0
-    ],
-    "value": 0.0
+   "soy+nuts_seeds+dairy per day": {
+    "minimum": 2,
+    "value": 2.0
+   },
+   "other_beans": {
+    "minimum": 1,
+    "value": 5
+   },
+   "red_meat": {
+    "minimum": 1,
+    "value": 2
+   },
+   "poultry": {
+    "minimum": 1,
+    "value": 1
    }
   },
+  "frequency": {},
   "information": {
    "total_sugars_g": [
-    44.46376818,
-    46.94279458,
-    46.70051643000001,
-    44.4645957,
-    50.30298776,
-    44.46390535,
-    69.17196785
+    65.37750598,
+    87.02798054,
+    72.1220862,
+    78.66545918,
+    74.35376949999998,
+    79.82841393,
+    71.78709408
    ]
   },
   "request_hard_ok": true,
@@ -966,7 +1124,7 @@
     "grams_per_day": [
      0.0,
      0.0,
-     0.0,
+     26.5,
      0.0,
      0.0,
      0.0,
@@ -985,31 +1143,31 @@
  },
  "stages": [
   {
-   "candidates": 40,
+   "candidates": 60,
    "stage": "requirements of priority 2",
    "status": "optimal",
-   "seconds": 3.94,
+   "seconds": 16.65,
    "found": true,
    "gap": 0.0
   },
   {
-   "candidates": 40,
+   "candidates": 60,
    "stage": "requirements of priority 3",
    "status": "optimal",
-   "seconds": 6.36,
+   "seconds": 25.45,
    "found": true,
    "gap": 0.0
   },
   {
-   "candidates": 40,
+   "candidates": 60,
    "stage": "refinement",
    "status": "time_limit",
    "found": true,
-   "seconds": 10.04,
-   "steps": 6,
-   "first": 5.876076933547909,
-   "value": 2.1276257278115214
+   "seconds": 10.03,
+   "steps": 5,
+   "first": 6.86443679943958,
+   "value": 6.86443679943958
   }
  ],
- "seconds": 21.92637062072754
+ "seconds": 54.83788752555847
 }

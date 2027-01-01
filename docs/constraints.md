@@ -15,7 +15,7 @@ Both compilers write, and `plan(..., constraints=[...])` accepts, a list of obje
 |---|---|
 | `type` | see below |
 | `target.kind` | `ingredient`, `food_group`, `attribute`; `template` for `nutrition_goal` |
-| `target.value` | a key of `slrweek/assets/vocabulary.json` (44 ingredients, 9 food groups, 3 rule attributes, 6 labelled attributes) |
+| `target.value` | a key of `src/weekplate/assets/vocabulary.json` (44 ingredients, 9 food groups, 3 rule attributes, 6 labelled attributes) |
 | `scope.days` | 0 (Monday) to 6 (Sunday) |
 | `strength`, `priority` | `hard` with `null`, or `soft` with 1 (most important) to 3 |
 | `provenance` | `stated` or `inferred` |

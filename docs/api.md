@@ -1,8 +1,8 @@
 # Public functions
 
 ```python
-from slrweek import Profile, WeekPlanner
-planner = WeekPlanner(corpus=None, k=40, time_limit=300, stage_time=100, refine_time=10, labels=None)
+from weekplate import Profile, WeekPlanner
+planner = WeekPlanner(corpus=None, k=None, time_limit=300, stage_time=100, refine_time=10, labels=None)
 ```
 
 | Call | Returns |
@@ -27,6 +27,6 @@ planner = WeekPlanner(corpus=None, k=40, time_limit=300, stage_time=100, refine_
 A `client` is any object with `call(system, user)` that returns `{"text": ...}`. The model must answer with a JSON
 object that holds a list `constraints` in the format of [constraints.md](constraints.md).
 
-To add a guideline, write a function like `cn_template` in `slrweek/templates.py`, which returns weekly ranges, coverage and
+To add a guideline, write a function like `cn_template` in `src/weekplate/templates.py`, which returns weekly ranges, coverage and
 frequency rules for an energy target, call it in `template_rules`, check the daily ranges in `daily_ranges`, and add the name to
-`TEMPLATES` and `TRUSTED_REQUIRED` in `slrweek/schema.py`.
+`TEMPLATES` and `TRUSTED_REQUIRED` in `src/weekplate/schema.py`.

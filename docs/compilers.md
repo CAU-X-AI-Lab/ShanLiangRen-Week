@@ -36,7 +36,7 @@ Known words do not guarantee that their combination is read correctly, so check 
 ```bash
 pip install ".[llm]"
 export ANTHROPIC_API_KEY=...
-slrweek compile --profile examples/profile.json --request "这周不吃牛肉。" --compiler llm
+weekplate compile --profile examples/profile.json --request "这周不吃牛肉。" --compiler llm
 ```
 
 The request text and a summary of the profile (template, goal, exclusions, age, sex) are sent to the provider. To use another model,

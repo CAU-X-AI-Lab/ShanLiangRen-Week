@@ -10,10 +10,10 @@ from pathlib import Path
 
 from smoke_grid import PROFILES
 
-from slrweek import Profile, WeekPlanner
-from slrweek.corpus import GROUPS, NUTRIENTS, SLOTS
-from slrweek.pools import pref_pools
-from slrweek.rows import compile_request
+from weekplate import Profile, WeekPlanner
+from weekplate.corpus import GROUPS, NUTRIENTS, SLOTS
+from weekplate.pools import pref_pools
+from weekplate.rows import compile_request
 
 COLUMNS = ("energy", "protein", "fat", "carb", "fiber", "sodium", "satfat")
 
@@ -39,10 +39,10 @@ def rules(inst) -> list:
 
 def main():
     out, planner = Path(sys.argv[1]), WeekPlanner()
-    c = planner.corpus
     for i, p in enumerate(PROFILES):
         inst = Profile(**p).instance()
-        pools, _ = pref_pools(inst, c, compile_request("none", [], inst, planner.facts), planner.k)
+        c = planner.corpus.for_template(inst.template)
+        pools, _ = pref_pools(inst, c, compile_request("none", [], inst, planner.facts), planner.candidates(inst))
         meals = {}
         for (_, s), ids in pools.items():
             for x in ids:

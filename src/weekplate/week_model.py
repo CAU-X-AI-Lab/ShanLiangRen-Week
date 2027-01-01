@@ -153,26 +153,45 @@ def build_week(inst: Instance, corpus: Corpus, region: dict, freq_eps: float = 0
     # ---------------------------------------------------------------- weekly budgets
     for c in inst.weekly:
         vec = qty_vector(corpus, c.q)
-        B.row([p[j] for j in range(len(keys))],
-              [float(vec[keys[j][2]]) for j in range(len(keys))], c.X, c.Y)
+        cols, grams = [p[j] for j in range(len(keys))], [float(vec[keys[j][2]]) for j in range(len(keys))]
+        if c.or_meals:                                                           # the amount, or enough meals
+            free, meals = B.var(0, 1, True), []
+            B.row(cols + [free], grams + [c.X], c.X, np.inf)
+            for js in by_meal.values():
+                gg = [grams[j] for j in js]
+                if S.portion_hi * sum(gg) >= c.meal_g + freq_eps:
+                    meals.append(B.var(0, 1, True))
+                    B.row([p[j] for j in js] + [meals[-1]], gg + [-c.meal_g - freq_eps], 0, np.inf)
+            B.row(meals + [free], [1] * len(meals) + [-c.or_meals], 0, np.inf)
+        B.row(cols, grams, 0.0 if c.or_meals else c.X, c.Y)
+        if c.part_of:                                                            # at least a share of another amount
+            vec = vec - c.part * qty_vector(corpus, c.part_of)
+            B.row([p[j] for j in range(len(keys))],
+                  [float(vec[keys[j][2]]) for j in range(len(keys))], -c.credit, np.inf)
     # ---------------------------------------------------------------- coverage
+    served: dict = {}                                       # (dish, food, grams) -> column, shared by the rules
     for c in inst.coverage:
         thr = COVER_MIN_G.get(c.group, COVER_MIN_G["default"])
         need = thr * (1 + cov_margin)
         carriers: dict = {}
         for j, (d, s, i) in enumerate(keys):
-            for sp, g in corpus.carried(i, c.group):
+            for sp, g in corpus.foods(i, c):
                 if g * S.portion_hi >= need:
-                    wcol = B.var(0, 1, True)
-                    B.row([wcol, y[j]], [1, -1], -np.inf, 0)                     # w <= y
-                    B.row([p[j], wcol], [1, -need / g], 0, np.inf)               # p >= need/g*w
-                    carriers.setdefault(sp, []).append(wcol)
+                    if g * S.portion_lo >= need:                                 # every portion holds enough
+                        carriers.setdefault((sp, d if c.per_day else None), []).append(y[j])
+                        continue
+                    wcol = served.get((j, sp, need / g))
+                    if wcol is None:
+                        wcol = served[(j, sp, need / g)] = B.var(0, 1, True)
+                        B.row([wcol, y[j]], [1, -1], -np.inf, 0)                 # w <= y
+                        B.row([p[j], wcol], [1, -need / g], 0, np.inf)           # p >= need/g*w
+                    carriers.setdefault((sp, d if c.per_day else None), []).append(wcol)
         zs = []
         for sp, ws in carriers.items():
             z = B.var(0, 1)
             B.row([z] + ws, [1] + [-1] * len(ws), -np.inf, 0)                    # z <= sum w
             zs.append(z)
-        B.row(zs, [1] * len(zs), c.K, np.inf)
+        B.row(zs, [1] * len(zs), c.K * (H if c.per_day else 1), np.inf)
     # ---------------------------------------------------------------- frequency
     for f in inst.frequency:
         gi = GROUPS.index(f.group)
@@ -214,7 +233,8 @@ def midpoint_cost(B: Builder, inst: Instance, corpus: Corpus, keys: list) -> dic
 
     for d in range(inst.horizon):
         for c in inst.daily:
-            distance([j for j, k in enumerate(keys) if k[0] == d], c.q, c.L, c.U, c.w)
+            if c.w > 0:
+                distance([j for j, k in enumerate(keys) if k[0] == d], c.q, c.L, c.U, c.w)
         for s, (lo, hi) in inst.structure.meal_energy.items():
             distance([j for j, k in enumerate(keys) if k[:2] == (d, s)], "energy", lo * E, hi * E, 1.0)
     return cost

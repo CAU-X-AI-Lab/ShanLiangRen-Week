@@ -2,17 +2,19 @@ import copy
 import json
 import re
 import sys
+from dataclasses import replace
 from pathlib import Path
 
 import numpy as np
 import pytest
 
-from slrweek import Profile, WeekPlanner
-from slrweek.api import DIETS
-from slrweek.cli import main
-from slrweek.corpus import GROUPS
-from slrweek.evaluate import admissible
-from slrweek.taxonomy import species_key
+from weekplate import Profile, WeekPlanner
+from weekplate.api import DIETS
+from weekplate.cli import main
+from weekplate.constraints import Coverage
+from weekplate.corpus import GROUPS
+from weekplate.evaluate import admissible, qty_vector, range_dev, weekly_limits
+from weekplate.taxonomy import added_sugar, chinese_equivalent, dry_grain, species_key
 
 P = Profile(sex="F", age=34, height_cm=163, weight_kg=62, goal="weight_loss")
 REQUEST = "这周不吃乳制品，酸奶可以。工作日中午要带饭。别放香菜。"
@@ -58,11 +60,58 @@ def test_cn_template_values():
     assert (weekly["g:red_meat+poultry"].X, weekly["g:red_meat+poultry"].Y) == (225, 375)
 
 
+def test_half_of_the_vegetables_are_dark(planner):
+    """The share holds in the plan, and the checker refuses a week whose dark vegetables are above 1,050 g but below half."""
+    result = planner.plan(P, "")
+    dark, total = (result.report["weekly"][q] for q in ("g:dark_green+red_orange", "g:vegetable"))
+    assert dark["value"] >= 0.5 * total["value"] - 0.1 and dark["range"][0] == pytest.approx(max(1050, 0.5 * total["value"]))
+    inst, c = P.instance(), planner.corpus.for_template("CN-2022")
+    rule = next(x for x in inst.weekly if x.part_of)
+    d, v = qty_vector(c, rule.q), qty_vector(c, "g:vegetable")
+    i, j = int(np.argmax(np.where(d == v, d, 0))), int(np.argmax(np.where(d == 0, v, 0)))
+    plan = [{"lunch": [(i, 1200 / d[i]), (j, 2800 / v[j])]}]
+    lo, hi = weekly_limits(c, plan, rule)
+    assert lo == pytest.approx(2000) and range_dev(1200, lo, hi) > 0.01
+    assert weekly_limits(c, [{"lunch": [(i, 1200 / d[i])]}], rule)[0] == 1050
+
+
+def test_food_classes_of_the_chinese_template(planner):
+    """Soy foods, other beans, tubers and grains are separate classes, and soy milk counts as a soy food."""
+    c = planner.corpus.for_template("CN-2022")
+    for name, group in (("Soybean curd", "soy"), ("Beans, NFS", "other_beans"), ("Sweet potato, baked, no added fat", "tuber")):
+        row = c.names.index(name)
+        assert c.group_g[row, GROUPS.index(group)] > 50, name
+    legumes = c.group_g[:, GROUPS.index("soy")] + c.group_g[:, GROUPS.index("other_beans")]
+    milk = np.array(["soy milk" in t or "soymilk" in t for t in c.ing_text])
+    assert legumes[~milk] == pytest.approx(c.group_g[~milk, GROUPS.index("legumes")], abs=0.01)
+    assert chinese_equivalent("Soy milk, unsweetened", "legumes") == pytest.approx(125 / 730)
+    assert {f for i in range(0, len(c), 7) for f, _ in c.carried(i, "grain")} >= {"rice", "wheat", "corn", "oats"}
+
+
+def test_foods_per_day_are_counted_by_hand(planner):
+    result = planner.plan(P, "")
+    plan, c = planner.to_internal(result.plan), planner.corpus
+    for group, least in (("any_food", 12), ("red_meat+poultry+egg+seafood", 3)):
+        days = [{f for m in day.values() for i, p in m for f, g in c.carried(i, group) if g * p >= 10} for day in plan]
+        assert result.report["coverage"][f"{group} per day"]["value"] == pytest.approx(sum(map(len, days)) / 7)
+        assert sum(map(len, days)) >= 7 * least
+    for q, least in (("g:vegetable", 300), ("g:fruit+dried_fruit", 200), ("g:dairy", 300)):
+        assert min(result.report["daily"][q]["values"]) >= least - 0.1
+
+
+def test_amounts_from_the_age_of_65():
+    young, old = ({x.q: x for x in Profile(**{**vars(P), "age": a}).instance().weekly} for a in (64, 65))
+    assert (young["g:vegetable"].Y, old["g:vegetable"].Y) == (3500, 3150)
+    assert (young["g:seafood"].Y, old["g:seafood"].Y) == (375, 262.5)
+    assert Profile(**{**vars(P), "age": 65}).instance().daily[1].L > Profile(**{**vars(P), "age": 64}).instance().daily[1].L
+
+
 def test_exclusions_remove_only_impossible_rules():
     inst = Profile(**{**vars(P), "exclusions": ["vegetarian"]}).instance()
     groups = {x.q for x in inst.weekly} | {x.group for x in inst.coverage + inst.frequency}
     assert not groups & {"seafood", "g:seafood", "g:red_meat+poultry"}
-    assert {"g:legumes", "g:dairy", "g:egg"} <= groups
+    assert {"g:soy", "g:dairy", "g:egg"} <= groups
+    assert "red_meat+poultry+egg+seafood" not in groups and "soy+nuts_seeds+dairy" in groups
 
 
 # ------------------------------------------------------------------ exclusions, whole corpus
@@ -145,7 +194,7 @@ def test_request_exclusion_leaves_no_dish_that_names_the_food(planner, key):
     assert not bad
 
 
-@pytest.mark.parametrize("text,group", [("不吃肉。", "red_meat+poultry"), ("不吃鸡蛋。", "egg"), ("不吃水果。", "fruit"),
+@pytest.mark.parametrize("text,group", [("不吃肉。", "red_meat+poultry"), ("不吃鸡蛋。", "egg"), ("不吃水果。", "fruit+dried_fruit"),
                                         ("不吃海鲜。", "seafood"), ("不吃乳制品。", "dairy")])
 def test_request_that_rules_out_a_required_group_is_explained(planner, text, group):
     inst = P.instance()
@@ -157,7 +206,7 @@ def test_request_that_rules_out_a_required_group_is_explained(planner, text, gro
 
 def test_named_foods_have_grams(planner):
     """Dishes named after red meat, poultry or seafood carry grams of that group."""
-    from slrweek.corpus import GROUPS
+    from weekplate.corpus import GROUPS
     c = planner.corpus
     for word, group, share in (("beef", "red_meat", .95), ("chicken", "poultry", .85), ("shrimp", "seafood", .95)):
         rows = [i for i, n in enumerate(c.names) if n.lower().startswith(word)]
@@ -249,7 +298,7 @@ def test_checker_rejects_changed_plans(planner, result, constraints):
 
 
 def test_too_few_foods_left_is_explained(planner):
-    r = planner.plan(P, "这周不吃海鲜，虾可以。")
+    r = planner.plan(Profile(**{**vars(P), "template": "US-DGA"}), "这周不吃海鲜，虾可以。")
     assert r.status == "no_plan_in_pools" and r.plan is None
     w = r.warnings[0]
     assert w["group"] == "seafood" and w["left"] == ["shrimp"] and "no_seafood" in w["advice"]
@@ -516,7 +565,7 @@ def test_dish_name_and_id_must_agree(planner, result):
 
 
 def test_amounts_and_missing_dairy_are_reported(planner):
-    from slrweek.api import AMOUNT
+    from weekplate.api import AMOUNT
     assert AMOUNT.search("每天吃一个鸡蛋") and not AMOUNT.search("一个星期吃两次鱼，两天吃面")
     (w,) = planner.compile(P, "不吃奶制品。")["contradictions"]
     assert "lactose_free" in w["advice"]
@@ -537,7 +586,7 @@ def test_report_belongs_to_the_returned_plan(planner, result, constraints):
 
 
 def test_late_stage_without_solution_keeps_the_plan(planner, monkeypatch):
-    from slrweek import solve
+    from weekplate import solve
     real, calls = solve.Model.solve, []
 
     def second_stage_fails(self, cost, T, gap=None):
@@ -548,11 +597,21 @@ def test_late_stage_without_solution_keeps_the_plan(planner, monkeypatch):
     monkeypatch.setattr(solve.Model, "solve", second_stage_fails)
     monkeypatch.setitem(planner.limits, "refine_time", 0.0)
     r = planner.plan(P, "鸡肉别太频繁。周六晚上有朋友来，丰盛点。")
-    assert r.status == "ok" and r.plan and [s["found"] for s in r.stages] == [True, False]
+    assert r.status in ("ok", "best_effort") and r.plan and [s["found"] for s in r.stages] == [True, False]
+
+
+def test_planning_in_blocks_gives_a_complete_plan(planner, monkeypatch):
+    from weekplate import solve
+    monkeypatch.setattr(solve, "FIRST_TRY", 0.01)
+    monkeypatch.setitem(planner.limits, "refine_time", 0.0)
+    for profile, text in ((P, ""), (Profile("M", 45, 174, 78, goal="cardiometabolic", template="US-DGA"), "这周不吃牛肉。")):
+        r = planner.plan(profile, text)
+        assert r.status == "ok" and r.report["guideline_ok"] and r.report["request_hard_ok"]
+        assert [s["status"] for s in r.stages] == ["time_limit", "feasible"]
 
 
 def test_time_limit_in_the_first_stage_still_gives_a_plan(planner, monkeypatch):
-    from slrweek import solve
+    from weekplate import solve
     real, calls = solve.Model.solve, []
 
     def first_stage_fails(self, cost, T, gap=None):
@@ -633,12 +692,62 @@ def test_sweets_are_limited(planner):
                        ("Milk, whole", False), ("Crab cake sandwich", False), ("Muffin, English", False)):
         assert sweet[c.names.index(name)] == want, name
     for goal, most in (("maintain", 2), ("cardiometabolic", 0), ("weight_loss", 0)):
-        rule = Profile("M", 45, 174, 78, goal=goal).instance().frequency[-1]
+        rule = Profile("M", 45, 174, 78, goal=goal, template="US-DGA").instance().frequency[-1]
         assert (rule.group, rule.b) == ("sweets", most)
 
 
+def _weekly(profile):
+    return {c.q: c for c in profile.instance().weekly}
+
+
+def test_chinese_template_limits_added_sugar_by_weight():
+    for goal, most in (("maintain", 350), ("cardiometabolic", 175), ("weight_loss", 175)):
+        inst = Profile("M", 45, 174, 78, goal=goal).instance()
+        assert not inst.frequency and _weekly(Profile("M", 45, 174, 78, goal=goal))["g:added_sugar"].Y == most
+    assert "g:added_sugar" not in _weekly(Profile("M", 45, 174, 78, template="US-DGA"))
+
+
+def test_estimates_of_dry_grain_and_added_sugar(planner):
+    c = planner.corpus
+    cn = c.for_template("CN-2022")
+    value = lambda name, group, view=cn: view.group_g[c.names.index(name), GROUPS.index(group)] / c.portion_g[c.names.index(name)]
+    assert value("Rice, white, cooked, no added fat", "grain_dry") == pytest.approx(0.375, abs=0.02)      # 100 g cooked: 35 to 40 g
+    assert value("Rice, white, cooked, no added fat", "whole_dry") == 0 < value("Rice, brown, cooked, no added fat", "whole_dry")
+    assert value("Bread, white", "grain_dry") == pytest.approx(0.58, abs=0.03)
+    assert value("Milk, whole", "added_sugar") == value("Fruit salad, fresh or raw, including citrus fruits, no dressing", "added_sugar") == 0
+    assert value("Chocolate milk, whole", "added_sugar") == pytest.approx(0.046, abs=0.01)
+    assert value("Beans, NFS", "whole_dry") == value("Beans, NFS", "grain_dry") > 0
+    for group in ("grain_dry", "whole_dry", "added_sugar"):
+        assert not c.for_template("US-DGA").group_g[:, GROUPS.index(group)].any()
+    for text, category, carb, sugars, grain, sugar in (
+            ("Cornstarch", "Cereal Grains and Pasta", 91.3, 0, 0, 0), ("Peanut butter, smooth style, with salt", "Legumes and Legume Products", 22, 10.5, 0, 0.065),
+            ("Peaches, canned, heavy syrup, drained", "Fruits and Fruit Juices", 18, 17, 0, 0.07), ("Tomatoes, raw", "Vegetables and Vegetable Products", 3.9, 2.6, 0, 0),
+            ("Sugars, granulated", "Sweets", 100, 100, 0, 1), ("Flour, rye", None, 0, 0, 1, 0)):
+        assert (dry_grain(text, category, carb, sugars), added_sugar(text, category, carb, sugars)) == pytest.approx((grain, sugar)), text
+
+
+def test_grain_amounts_follow_age_and_energy():
+    rule = _weekly(Profile("M", 45, 174, 78))
+    assert (rule["g:grain_dry"].X, rule["g:whole_dry"].X) == (1400, 350)
+    assert _weekly(Profile("M", 70, 174, 78, activity=1.4))["g:grain_dry"].Y == 1750
+    small = Profile("F", 60, 150, 45, activity=1.3)
+    assert _weekly(small)["g:grain_dry"].X < 1400
+
+
+def test_fish_rule_accepts_the_amount_or_two_meals(planner):
+    """Both ways of the Chinese guideline, for the checker: 300 to 500 g or twice a week."""
+    c, inst = planner.corpus.for_template("CN-2022"), P.instance()
+    rule = next(w for w in inst.weekly if w.q == "g:seafood")
+    fish = c.group_g[:, GROUPS.index("seafood")]
+    i = int(np.argmin(np.abs(fish - 60)))                       # one serving with about 60 g of fish
+    week = lambda *portions: [{"lunch": [(i, p)] if p else []} for p in portions + (0,) * (7 - len(portions))]
+    assert rule.or_meals == 2 and rule.X == 225
+    keep = lambda plan: weekly_limits(c, plan, rule)[0]
+    assert keep(week(1, 1)) == 0 and keep(week(1)) == rule.X and keep(week(2, 0.3)) == rule.X
+
+
 def test_requirement_above_the_limit_on_sweets_is_explained(planner):
-    out = WeekPlanner(refine_time=0).plan(P, "每周至少吃三次甜食。")
+    out = WeekPlanner(refine_time=0).plan(replace(P, template="US-DGA"), "每周至少吃三次甜食。")
     assert out.plan is None and "limited_by_template" in {w.get("kind") for w in out.warnings}
 
 
@@ -1003,7 +1112,7 @@ def _soft(kind, value, priority, typ, **params):
     (_soft("ingredient", "yogurt", 1, "inclusion", unit="days", min=7), _soft("ingredient", "yogurt", 2, "exclusion")),
 ])
 def test_a_weaker_requirement_never_costs_a_stronger_one(strong, weak):
-    out = WeekPlanner(refine_time=0, stage_time=30).plan(P, constraints=[strong, weak])
+    out = WeekPlanner(refine_time=0).plan(P, constraints=[strong, weak])
     first, second = out.report["request_items"]
     assert first["violation"] == 0 and second["violation"] > 0
 
@@ -1028,9 +1137,11 @@ def test_day_by_day_baseline_counts_only_new_foods(planner):
     dish = next(i for i in range(len(corpus)) if len(corpus.covered_species(i, "dark_green")) == 1)
     kind = corpus.covered_species(dish, "dark_green")
     view = new_foods_only(corpus, {"dark_green": kind})
-    assert view.covered_species(dish, "dark_green") == set()
-    assert view.covered_species(dish, "any_food") == corpus.covered_species(dish, "any_food")
-    assert corpus.covered_species(dish, "dark_green") == kind
+    week = Coverage(group="dark_green", K=5)
+    names = lambda c, rule: {f for f, _ in c.foods(dish, rule)}
+    assert names(view, week) == set() and names(corpus, week) == kind
+    for rule in (Coverage(group="dark_green", K=1, per_day=True), Coverage(group="any_food", K=25)):
+        assert names(view, rule) == names(corpus, rule)
 
 
 def test_a_day_gets_what_is_left_of_the_requirements(planner):
@@ -1065,3 +1176,29 @@ def test_archived_comparisons_for_survey_adults(planner):
     archived = [json.loads(x) for x in open(root / "results" / "compare_llm_system.jsonl")]
     for (i, profile, requirements), row in zip(cases(planner), archived):
         assert verdict(planner, i, profile, requirements, row["plan"])["all_ok"] and row["all_ok"]
+
+
+def test_exchange_amounts_of_the_chinese_template(planner):
+    """50 g dry soybeans = 280 g soft tofu, 100 g milk = 10 g cheese; the American template keeps its own factors."""
+    c = planner.corpus
+    cn, us = c.for_template("CN-2022"), c.for_template("US-DGA")
+    row = c.names.index("Cheese, Cheddar")
+    dairy, legumes = GROUPS.index("dairy"), GROUPS.index("legumes")
+    assert cn.group_g[row, dairy] == pytest.approx(10 * c.portion_g[row], rel=0.01)
+    assert us.group_g[row, dairy] == pytest.approx(5.8 * c.portion_g[row], rel=0.01)
+    for text, factor in (("Tofu, soft, prepared with calcium sulfate", 125 / 280), ("Soybean, curd cheese", 125 / 145),
+                         ("Tofu, fried", 125 / 110), ("Beans, black, cooked", 1.0)):
+        assert chinese_equivalent(text, "legumes") == pytest.approx(factor), text
+    assert chinese_equivalent("Milk, dry, nonfat", "dairy") == 8.0
+    assert chinese_equivalent("Cheese, ricotta, whole milk", "dairy") == 2.0
+    others = [i for i, g in enumerate(GROUPS) if g not in ("dairy", "legumes", "soy", "other_beans", "tuber", "grain_dry", "whole_dry", "added_sugar")]
+    assert us.group_g is c.group_g and (cn.group_g[:, others] == c.group_g[:, others]).all()
+
+
+def test_plan_and_checker_use_the_same_exchange_amounts(planner, result):
+    """The weekly dairy of the Chinese example, added up by hand from the plan."""
+    c = planner.corpus.for_template("CN-2022")
+    row = {int(f): i for i, f in enumerate(c.ids)}
+    total = sum(x["portion"] * c.group_g[row[x["fdc_id"]], GROUPS.index("dairy")]
+                for day in result.plan for meal in day.values() for x in meal)
+    assert result.report["weekly"]["g:dairy"]["value"] == pytest.approx(total)

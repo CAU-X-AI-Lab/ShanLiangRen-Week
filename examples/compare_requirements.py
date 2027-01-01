@@ -14,7 +14,7 @@ from compare_llm import REQUIREMENTS
 from compare_planners import NHANES
 from daily_baseline import plan_days
 
-from slrweek import Profile, WeekPlanner
+from weekplate import Profile, WeekPlanner
 
 
 def main():

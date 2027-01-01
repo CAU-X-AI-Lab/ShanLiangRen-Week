@@ -1,4 +1,4 @@
-"""Command line: ``slrweek compile`` and ``slrweek plan``."""
+"""Command line: ``weekplate compile`` and ``weekplate plan``."""
 from __future__ import annotations
 
 import argparse
@@ -10,7 +10,7 @@ from .api import Profile, WeekPlanner
 
 
 def main(argv=None) -> int:
-    ap = argparse.ArgumentParser(prog="slrweek", description="Weekly meal planning")
+    ap = argparse.ArgumentParser(prog="weekplate", description="Weekly meal planning")
     sub = ap.add_subparsers(dest="cmd", required=True)
     for name, text in (("compile", "show the constraints read from a request"),
                        ("plan", "compile a request and plan the week")):
@@ -27,7 +27,7 @@ def main(argv=None) -> int:
         profile = Profile(**json.loads(Path(a.profile).read_text(encoding="utf-8")))
         profile.validate()
     except (OSError, TypeError, ValueError) as e:
-        print(f"slrweek: cannot use the profile: {e}", file=sys.stderr)
+        print(f"weekplate: cannot use the profile: {e}", file=sys.stderr)
         return 2
     try:
         if a.cmd == "compile":
@@ -48,7 +48,7 @@ def main(argv=None) -> int:
             Path(a.out).write_text(res.to_json(indent=1), encoding="utf-8")
         return 0 if res.plan and res.status != "check_failed" else 1
     except (OSError, RuntimeError, ValueError) as e:             # no client, or an unusable model answer
-        print(f"slrweek: {e}", file=sys.stderr)
+        print(f"weekplate: {e}", file=sys.stderr)
         return 2
 
 

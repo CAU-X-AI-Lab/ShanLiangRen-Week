@@ -16,17 +16,29 @@ class DailyRange:
 
 @dataclass
 class WeeklyRange:
+    """X <= q <= Y and, if ``part_of`` is set, also q >= part * part_of - credit.  With ``or_meals`` the minimum X may be
+    replaced by that many meals with ``meal_g`` grams each."""
     q: str
     X: float
     Y: float
     w: float = 1.0
+    part_of: str = ""       # quantity of which q must make up a share
+    part: float = 0.0
+    credit: float = 0.0     # surplus of earlier days, only for planning day by day
+    or_meals: int = 0
+    meal_g: float = 30.0
 
 
 @dataclass
 class Coverage:
-    group: str        # coverage universe (taxonomy group)
+    group: str        # taxonomy group, or several joined by "+"
     K: int
     w: float = 1.0
+    per_day: bool = False    # K is the mean number of distinct foods per day
+
+    @property
+    def name(self) -> str:
+        return self.group + (" per day" if self.per_day else "")
 
 
 @dataclass

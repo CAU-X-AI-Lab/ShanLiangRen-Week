@@ -30,12 +30,12 @@ from pathlib import Path
 
 from smoke_grid import PROFILES
 
-from slrweek import Profile, WeekPlanner
-from slrweek.corpus import SLOTS
-from slrweek.evaluate import covered, day_value, meal_count
-from slrweek.pools import pref_pools
-from slrweek.rows import compile_request
-from slrweek.solve import solve_request
+from weekplate import Profile, WeekPlanner
+from weekplate.corpus import SLOTS
+from weekplate.evaluate import covered, day_value, distinct, meal_count
+from weekplate.pools import pref_pools
+from weekplate.rows import compile_request
+from weekplate.solve import solve_request
 
 
 def family_limit(region: dict, uses: dict, families: list, most: int) -> dict:
@@ -58,9 +58,10 @@ def family_limit(region: dict, uses: dict, families: list, most: int) -> dict:
 
 
 def new_foods_only(corpus, served: dict):
-    """The same corpus, except that foods already served no longer count as distinct foods."""
+    """The same corpus, except that foods already served no longer count towards the distinct foods of the week."""
     view = copy.copy(corpus)
-    view.carried = lambda i, group: [(f, g) for f, g in corpus.carried(i, group) if f not in served.get(group, ())]
+    view.foods = lambda i, rule: [(f, g) for f, g in corpus.carried(i, rule.group)
+                                  if rule.per_day or f not in served.get(rule.group, ())]
     return view
 
 
@@ -91,30 +92,35 @@ def plan_days(planner: WeekPlanner, profile: Profile, carry: bool, all_targets: 
     """Seven single days in a row, and the weekly rules that they break together."""
     inst = profile.instance()
     rows = compile_request("requirements", list(constraints), inst, planner.facts)
-    pools = [pref_pools(inst, planner.corpus, rows, k)[0] for k in (planner.k, 2 * planner.k)]
+    base = planner.corpus.for_template(inst.template)
+    pools = [pref_pools(inst, base, rows, k)[0] for k in (planner.candidates(inst), 2 * planner.candidates(inst))]
     one = replace(inst, weekly=[], coverage=[], frequency=[], horizon=1)
     plan, uses = [], {}
     for d in range(7):
         banned = {x for x, days in uses.items() if len(days) >= 2 or d - 1 in days}
         regions = [family_limit({(0, s): [x for x in pool[(d, s)] if int(x) not in banned] for s in SLOTS},
-                                uses, planner.corpus.families, inst.repeat.max_family) for pool in pools]
-        days, corpus = [one], planner.corpus
+                                uses, base.families, inst.repeat.max_family) for pool in pools]
+        days, corpus = [one], base
         if carry or all_targets:
             share = []
-            sweets = next(f for f in inst.frequency if f.group == "sweets")
-            served = meal_count(planner.corpus, plan, "sweets", sweets.min_g)
-            one = replace(one, frequency=[replace(sweets, b=max(0, sweets.b - served))])
+            one = replace(one, frequency=[replace(f, b=max(0, f.b - meal_count(base, plan, "sweets", f.min_g)))
+                                          for f in inst.frequency if f.group == "sweets"])
             for w in inst.weekly:
-                used = sum(day_value(planner.corpus, x, w.q) for x in plan)
-                share.append(replace(w, X=max(0.0, w.X - used) / (7 - d), Y=max(0.0, w.Y - used) / (7 - d)))
-            days = [replace(one, weekly=share), replace(one, weekly=[replace(w, X=0.0) for w in share]), one]
+                used = sum(day_value(base, x, w.q) for x in plan)
+                more = used - w.part * sum(day_value(base, x, w.part_of) for x in plan) if w.part_of else 0.0
+                done = w.or_meals and meal_count(base, plan, w.q[2:], w.meal_g) >= w.or_meals     # meals replace the amount
+                share.append(replace(w, or_meals=0, X=0.0 if done else max(0.0, w.X - used) / (7 - d), Y=max(0.0, w.Y - used) / (7 - d),
+                                     credit=more if more > 0 else more / (7 - d)))
+            days = [replace(one, weekly=share), replace(one, weekly=[replace(w, X=0.0, part_of="") for w in share]), one]
         if all_targets:
-            served = {c.group: covered(planner.corpus, plan, c.group) for c in inst.coverage}
-            corpus = new_foods_only(planner.corpus, served)
-            kinds = [replace(c, K=math.ceil(max(0, c.K - len(served[c.group])) / (7 - d))) for c in inst.coverage]
+            served = {c.group: covered(base, plan, c.group) for c in inst.coverage if not c.per_day}
+            corpus = new_foods_only(base, served)
+            kinds = [replace(c, K=math.ceil(max(0, c.K - len(served[c.group])) / (7 - d))) for c in inst.coverage if not c.per_day]
+            means = [replace(c, per_day=False, K=math.ceil(max(0, 7 * c.K - len(plan) * distinct(base, plan, c)) / (7 - d) - 1e-9))
+                     for c in inst.coverage if c.per_day]
             meals = [replace(f, a=math.ceil(max(0, f.a - n) / (7 - d)), b=max(0, f.b - n))
-                     for f in inst.frequency for n in [meal_count(planner.corpus, plan, f.group, f.min_g)]]
-            days = [replace(x, coverage=kinds, frequency=meals) for x in days[:2]] + days
+                     for f in inst.frequency for n in [meal_count(base, plan, f.group, f.min_g)]]
+            days = [replace(x, coverage=kinds + means, frequency=meals) for x in days[:2]] + days
         asked = [compile_request("day", cs, one, planner.facts)
                  for cs in (requirements_today(constraints, planner.facts, plan, inst) if constraints else [[]])]
         for day, today, region in product(days, asked, regions):
@@ -131,7 +137,7 @@ def plan_days(planner: WeekPlanner, profile: Profile, carry: bool, all_targets: 
     if len(plan) == 7:
         rep = planner.check(plan, inst, rows)
         broken = [q for q, v in rep["weekly"].items()
-                  if not v["range"][0] - 1e-6 <= v["value"] <= v["range"][1] + 1e-6]
+                  if not v["range"][0] - 0.1 <= v["value"] <= v["range"][1] + 0.1]      # 0.1 g for rounding
         broken += [f"distinct {g}" for g, v in rep["coverage"].items() if v["value"] < v["minimum"]]
         broken += [f"meals with {g}" for g, v in rep["frequency"].items()
                    if not v["range"][0] <= v["value"] <= v["range"][1]]

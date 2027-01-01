@@ -88,7 +88,7 @@ WHOLE_GRAIN = ["oats", "cereals:oats", "oat bran", "rice:brown", "brown rice", "
 _STARCHY = re.compile(r"^(potato|cassava|taro(?! leaves)|yautia|yam\b|corn, sweet|plantain|breadfruit)|"
                       r"^fast foods?, potato|^restaurant, family style, french fries|^waterchestnuts")
 _NOT_VEGETABLE = re.compile(r"(?<!packed in tomato )juice|catsup|relish|pickles|onion rings|flour|chips|sticks")
-_NOT_FRUIT = re.compile(r"juice(?! pack)|olives|peel|candied|maraschino|plantain|breadfruit|tamarind|jam|jell|"
+_NOT_WHOLE_FRUIT = re.compile(r"juice(?! pack)|olives|peel|candied|maraschino|plantain|breadfruit|tamarind|jam|jell|"
                         r"cookie|pie|snack|candies|bar\b")
 _DAIRY_FOOD = re.compile(r"^(milk|cheese|yogurt|kefir|cottage cheese|buttermilk|cream cheese|cream\b|whey|"
                          r"frozen yogurt)")
@@ -154,7 +154,7 @@ def food_groups(key: str, sr_category: str | None, desc: str) -> set[str]:
         g.add("vegetable")
     if (cat == "Fruits and Fruit Juices" or re.match(r"grapes,|raisins|berries|strawberries|apples?,|bananas?,|"
                                                      r"tangerines|oranges?,|peach|pear|melon", low)) and \
-            not _NOT_FRUIT.search(low):
+            not _NOT_WHOLE_FRUIT.search(low):
         g.add("dried_fruit" if _DRIED_FRUIT.search(low) else "fruit")
     if _DAIRY_FOOD.search(low) and not _NOT_DAIRY.search(low):
         g.add("dairy")
@@ -521,6 +521,86 @@ def milk_equivalent(desc: str) -> float:
     if re.search(r"milk.*\bdry\b|dry.*milk", low):
         return 8.0
     return 1.0
+
+
+def chinese_equivalent(desc: str, group: str) -> float:
+    """Like ``fresh_equivalent``, with the protein-based exchange amounts of the Chinese guideline for soy foods and
+    cheese: 50 g dry soybeans = 145 g firm, 280 g soft or 110 g dried tofu = 730 g soy milk, and 100 g milk = 10 g cheese.  Legumes are
+    counted in cooked grams, 125 g for 50 g dry.  Fresh cheeses (cottage, ricotta, cream cheese) and cheese sauce
+    keep the factors of ``milk_equivalent``, because the exchange amount fits ripened cheese only."""
+    low = desc.lower()
+    if group == "dairy" and "chees" in low and milk_equivalent(desc) >= 4:
+        return 10.0
+    if group == "legumes" and re.search(r"soy ?milk", low):
+        return 125 / 730
+    if group == "legumes" and re.search(r"soy|tofu", low):
+        if "fried" in low:                                   # counted like dried tofu
+            return 125 / 110
+        if "tofu" in low or "curd" in low:
+            return 125 / (280 if "soft" in low else 145)
+        if "roasted" in low:                                 # as dry as the raw beans
+            return 2.5
+    return fresh_equivalent(desc, group)
+
+
+# --------------------------------------------------------------------------------------
+# Estimates from carbohydrate and total sugars, for amounts that the source data do not list
+# --------------------------------------------------------------------------------------
+DRY_BEANS = 0.4                         # dry weight per cooked weight of other beans
+STARCH_OF_DRY_GRAIN = 75.0              # g carbohydrate without sugars in 100 g dry rice, flour or oats, about 66 to 80
+_GRAIN_CATEGORIES = {"Cereal Grains and Pasta", "Baked Products", "Breakfast Cereals"}
+_GRAIN_SNACK = re.compile(r"^snacks,.*(corn|popcorn|pretzel|rice cake|cracker|granola|tortilla)|^tortilla")
+_NOT_GRAIN = re.compile(r"^(cornstarch|leavening|tapioca|baking chocolate)|cellophane|mung bean|potato (chips|sticks)|wheat gluten|shrimp cracker")
+_SUGARED = re.compile(r"(?<!un)sweetened|syrup|candied|maraschino|sugar(?!-free| free| snap)|pickles?,.*sweet|relish, sweet|catsup|chocolate|vanilla|"
+                      r"strawberry(?!,)|flavou?r|fruit|ice cream|eggnog|honey\b|baked, canned|barbecue|sweet sauce|sherbet|dessert|frozen yogurt|"
+                      r"whipped|dulce de leche|peanut (butter|spread)|glazed|coated")
+_NOT_SUGARED = re.compile(r"unsweetened|no sugar added|without (added )?sugar|(juice|water) pack")
+# sugars of the plain food in g per 100 g, by category
+_OWN_SUGAR = {"Dairy and Egg Products": 5.0, "Fruits and Fruit Juices": 10.0, "Vegetables and Vegetable Products": 5.0,
+              "Legumes and Legume Products": 4.0, "Nut and Seed Products": 5.0}
+_NO_ADDED_SUGAR = {"Cereal Grains and Pasta", "Spices and Herbs", "Poultry Products", "Finfish and Shellfish Products", "Beef Products",
+                   "Pork Products", "Lamb, Veal, and Game Products"}
+
+
+def dry_grain(desc: str, category: str | None, carb: float, sugars: float) -> float:
+    """Estimated dry grain in one gram of an ingredient: carbohydrate without sugars, divided by that of dry grain.  Ready meals
+    without a recipe count as zero, so the amount of a plan is rather too low."""
+    low = desc.lower()
+    if category is None:                                    # a few flours are not in SR Legacy
+        return 1.0 if low.startswith("flour") else 0.0
+    if not (category in _GRAIN_CATEGORIES or _GRAIN_SNACK.search(low)) or _NOT_GRAIN.search(low):
+        return 0.0
+    return max(0.0, carb - sugars) / STARCH_OF_DRY_GRAIN
+
+
+def added_sugar(desc: str, category: str | None, carb: float, sugars: float) -> float:
+    """Estimated added sugar in one gram of an ingredient.  Sweetened dairy, fruit, vegetables, legumes and nuts keep the
+    sugars of the plain food, plain ones have none.  In all other products every sugar counts as added, which is rather too high."""
+    low = desc.lower()
+    if category is None or category in _NO_ADDED_SUGAR:
+        return 0.0
+    if category in _OWN_SUGAR:
+        text = low.replace("fruit", "") if category.startswith("Fruit") else low
+        plain_food = not _SUGARED.search(text) or _NOT_SUGARED.search(low)
+        return 0.0 if plain_food else max(0.0, sugars - _OWN_SUGAR[category]) / 100
+    return sugars / 100
+
+
+_GRAIN = re.compile(r"^(rice|brown rice|wheat|corn|oats|rye|barley|buckwheat|millet|quinoa|cereals)\b")
+_TUBER = {"potato", "sweet potato", "cassava", "taro"}
+
+
+def staple_groups(species: str, groups) -> set[str]:
+    """Food classes of the Chinese guideline that the American groups do not separate: grains, tubers, soy foods and
+    other beans."""
+    food = food_identity(species)
+    if food is None:
+        return set()
+    if "legumes" in groups:
+        return {"soy" if food == "soy" else "other_beans"}
+    if food in _TUBER and groups & {"starchy", "sweet_potato"}:
+        return {"tuber"}
+    return {"grain"} if _GRAIN.search(food) and groups & {"any_food", "starchy", "whole_grain"} else set()
 
 
 # --------------------------------------------------------------------------------------

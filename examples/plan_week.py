@@ -1,5 +1,5 @@
 """Plan one week from a request and save the result."""
-from slrweek import Profile, WeekPlanner
+from weekplate import Profile, WeekPlanner
 
 profile = Profile(sex="F", age=34, height_cm=163, weight_kg=62, goal="weight_loss",
                   template="CN-2022")

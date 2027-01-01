@@ -10,18 +10,7 @@ from pathlib import Path
 
 from smoke_grid import cases
 
-from slrweek import Profile, WeekPlanner
-from slrweek.corpus import GROUPS
-
-
-def low_vegetable_days(corpus, path):
-    """Vegetable amounts are weekly totals, so single days can stay below the daily advice of 300 g."""
-    row_of = {int(f): i for i, f in enumerate(corpus.ids)}
-    grams = corpus.group_g[:, GROUPS.index("vegetable")]
-    days = [sum(grams[row_of[f]] * p for xs in day.values() for f, p in xs)
-            for line in path.open(encoding="utf-8") if (row := json.loads(line))["template"] == "CN-2022" for day in row["plan"]]
-    print(f"  Chinese template, {len(days)} days: vegetables below 300 g on {sum(g < 300 for g in days) / len(days):.0%}, "
-          f"below 100 g on {sum(g < 100 for g in days) / len(days):.0%}")
+from weekplate import Profile, WeekPlanner
 
 
 def main():
@@ -38,8 +27,6 @@ def main():
             good += rep["guideline_ok"] and all(x["met"] for x in rep["request_items"])
             total += 1
         print(f"{which}: {good} of {total} plans meet all template limits and all requests")
-        if which == "grid":
-            low_vegetable_days(planner.corpus, results / "grid.jsonl")
 
 
 if __name__ == "__main__":

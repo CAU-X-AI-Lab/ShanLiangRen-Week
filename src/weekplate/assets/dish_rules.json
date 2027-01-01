@@ -2,7 +2,7 @@
  "version": "1",
  "semantics": {
   "units": "A dish is split into units: every ' | '-separated ingredient description of Corpus.ing_text (the last one is the dish name itself) plus Corpus.names[i]. Unit grams = Corpus.ingredients[species_key(unit)] (0 for the name units).",
-  "contains": "dish contains key K iff slrweek/servings.py finds a positive amount of K in it. Used for caps and conditionals. Exclusions use the broader rules of taxonomy.py (a dish that may contain K).",
+  "contains": "dish contains key K iff weekplate/servings.py finds a positive amount of K in it. Used for caps and conditionals. Exclusions use the broader rules of taxonomy.py (a dish that may contain K).",
   "carries": "dish carries key K iff the smallest portion still holds carry_min_g grams of it (carry_min_small for foods served in small amounts), and a dish of unspecified type names K; or the dish has the attribute. Used for inclusions.",
   "food_group_hit": "a unit hits a food group if its regex matches, OR its species belongs to one of corpus_groups (taxonomy.food_groups), OR it hits a member key of vocabulary.json MEMBERS.",
   "exceptions": "for an exclusion with exceptions E, a dish violates iff some unit hits the target and that unit is hit by no exception key. Exceptions only narrow their parent rule; they never create permission against another constraint.",

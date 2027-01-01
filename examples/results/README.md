@@ -1,6 +1,6 @@
 # Archived results
 
-Output of the scripts in `examples`, as used in the paper. It was computed with four processes on an Intel Xeon with 2.3 GHz. Times and dishes can
+Output of the scripts in `examples`, as used in the paper. It was computed with four processes on Intel Xeon processors (2.3 GHz, runs with CN-2022 2.6 GHz). Times and dishes can
 differ on other machines.
 
 ## Planning
@@ -10,7 +10,7 @@ differ on other machines.
 | `grid.jsonl` | `smoke_grid.py grid` | 48 runs, 8 profiles with 6 requests each |
 | `exclusions.jsonl` | `smoke_grid.py exclusions` | 18 runs, each dietary exclusion with both templates |
 | `exclusions_repeats.jsonl` | the same | three more runs of these cases; the number of distinct foods differed by up to six |
-| `high_energy.jsonl` | `smoke_grid.py high_energy` | 12 runs with 3,133 to 3,200 kcal, 15 to 46 s each |
+| `high_energy.jsonl` | `smoke_grid.py high_energy` | 12 runs with 3,133 to 3,200 kcal, 15 to 94 s each |
 | `daily_baseline.jsonl`, `daily_baseline_carry.jsonl` | `daily_baseline.py`, with `--carry` | planning day by day |
 | `compare_planners.jsonl` | `compare_planners.py` | whole-week and day-by-day planning for 100 random adults, without the plans themselves |
 | `compare_planners_nhanes.jsonl` | `compare_planners.py --nhanes` | the same for 100 survey adults ([data](../data/README.md)) |

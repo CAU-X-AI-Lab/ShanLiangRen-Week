@@ -16,10 +16,10 @@ from pathlib import Path
 
 from write_plan_prompts import COLUMNS, rules
 
-from slrweek import Profile, WeekPlanner
-from slrweek.api import describe
-from slrweek.corpus import GROUPS, NUTRIENTS, SLOTS
-from slrweek.pools import pref_pools
+from weekplate import Profile, WeekPlanner
+from weekplate.api import describe
+from weekplate.corpus import GROUPS, NUTRIENTS, SLOTS
+from weekplate.pools import pref_pools
 
 ADULTS = json.loads((Path(__file__).parent / "data" / "nhanes_adults.json").read_text(encoding="utf-8"))[:20]
 
@@ -64,7 +64,7 @@ def write_cases(planner, out: Path):
         rep = planner._validated(requirements, profile)
         rows, constraints, questions = planner._rows(rep["constraints"], inst)
         assert len(constraints) == 3 and not questions and not rep["rejected"], (i, rep)
-        pools, _ = pref_pools(inst, c, rows, planner.k)
+        pools, _ = pref_pools(inst, c, rows, planner.candidates(inst))
         meals = {}
         for (_, s), ids in pools.items():
             for x in ids:

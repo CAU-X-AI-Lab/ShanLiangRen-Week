@@ -1,19 +1,18 @@
 [build-system]
-requires = ["setuptools>=68"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "slrweek"
+name = "weekplate"
 version = "0.1.0"
 description = "Whole-week meal planning for dietary guidelines and personalized requirements"
 readme = "README.md"
-license = {text = "MIT"}
-authors = [{name = "Anonymous Authors"}]
+license = "MIT"
+license-files = ["LICENSE.txt"]
 keywords = ["meal planning", "dietary guidelines", "mixed-integer programming", "personalized nutrition"]
 classifiers = [
     "Development Status :: 4 - Beta",
     "Intended Audience :: Science/Research",
-    "License :: OSI Approved :: MIT License",
     "Natural Language :: Chinese (Simplified)",
     "Programming Language :: Python :: 3",
     "Topic :: Scientific/Engineering",
@@ -26,12 +25,21 @@ llm = ["anthropic>=0.78"]
 corpus = ["pandas"]
 test = ["pytest"]
 
+[project.urls]
+Repository = "https://github.com/CAU-X-AI-Lab/WeekPlate"
+Issues = "https://github.com/CAU-X-AI-Lab/WeekPlate/issues"
+
 [project.scripts]
-slrweek = "slrweek.cli:main"
+weekplate = "weekplate.cli:main"
 
 [tool.setuptools]
-packages = ["slrweek", "slrweek.assets", "slrweek.prompts"]
+package-dir = {"" = "src"}
+packages = ["weekplate", "weekplate.assets", "weekplate.prompts"]
 
 [tool.setuptools.package-data]
-"slrweek.assets" = ["*"]
-"slrweek.prompts" = ["*"]
+"weekplate.assets" = ["*"]
+"weekplate.prompts" = ["*"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src", "examples"]
+testpaths = ["tests"]

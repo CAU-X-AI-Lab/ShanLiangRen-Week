@@ -5,7 +5,7 @@ Both archives are at https://fdc.nal.usda.gov/download-datasets
 """
 import sys
 
-from slrweek.corpus import build_corpus
+from weekplate.corpus import build_corpus
 
 fndds, sr, out = sys.argv[1:4]
 corpus = build_corpus(fndds, sr)

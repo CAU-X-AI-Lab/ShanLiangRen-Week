@@ -12,7 +12,7 @@ from pathlib import Path
 
 from smoke_grid import PROFILES
 
-from slrweek import Profile, WeekPlanner
+from weekplate import Profile, WeekPlanner
 
 
 def main():
